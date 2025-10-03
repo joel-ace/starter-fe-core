@@ -26,6 +26,8 @@ coverage/
 *~
 .DS_Store
 
+CLAUDE.md
+
 # Logs
 *.log
 npm-debug.log*

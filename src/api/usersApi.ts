@@ -5,6 +5,7 @@ import type {
   User,
 } from '../types/user.types';
 import type { GetCurrentUserResponse, MessageResponse } from '../types/auth.types';
+import { unwrapApiResponse } from './apiHelpers';
 
 export const usersApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -15,27 +16,27 @@ export const usersApi = api.injectEndpoints({
           method: 'POST',
           body,
         }),
-        transformResponse: (response: { data: MessageResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
       }),
 
       // Get current user (me)
       getCurrentUser: build.query<GetCurrentUserResponse, void>({
         query: () => '/users/me',
-        transformResponse: (response: { data: GetCurrentUserResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
         providesTags: [{ type: 'User', id: 'me' }],
       }),
 
       // Get user by ID
       getUserById: build.query<User, string>({
         query: (id: string) => `/users/${id}`,
-        transformResponse: (response: { data: User }) => response.data,
+        transformResponse: unwrapApiResponse,
         providesTags: (_result, _error, id) => [{ type: 'User', id }],
       }),
 
       // Get all users (paginated)
       getUsers: build.query<{ data: User[]; total: number }, { page?: number; limit?: number }>({
         query: ({ page = 1, limit = 10 }) => `/users?page=${page}&limit=${limit}`,
-        transformResponse: (response: { data: { data: User[]; total: number } }) => response.data,
+        transformResponse: unwrapApiResponse,
         providesTags: [{ type: 'User', id: 'LIST' }],
       }),
 
@@ -46,7 +47,7 @@ export const usersApi = api.injectEndpoints({
           method: 'PATCH',
           body,
         }),
-        transformResponse: (response: { data: User }) => response.data,
+        transformResponse: unwrapApiResponse,
         invalidatesTags: (_result, _error, { id }) => [
           { type: 'User', id },
           { type: 'User', id: 'me' },
@@ -60,7 +61,7 @@ export const usersApi = api.injectEndpoints({
           url: `/users/${id}`,
           method: 'DELETE',
         }),
-        transformResponse: (response: { data: MessageResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
         invalidatesTags: (_result, _error, id) => [
           { type: 'User', id },
           { type: 'User', id: 'LIST' },

@@ -1,4 +1,4 @@
-// Cookie utilities - will be implemented in Phase 2
+// Cookie utilities
 export function parseCookies(_cookieString: string): Record<string, string> {
   return {};
 }

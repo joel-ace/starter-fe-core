@@ -1,6 +1,7 @@
 // RBC (Role-Based Capabilities) Types
 
 export interface Ability {
+  id?: string;
   action: string;
   subject: string;
   conditions?: Record<string, unknown>;

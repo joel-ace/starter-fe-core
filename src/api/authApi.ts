@@ -12,6 +12,7 @@ import type {
   MessageResponse,
   RefreshTokenResponse,
 } from '../types/auth.types';
+import { unwrapApiResponse } from './apiHelpers';
 
 export const authApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -21,7 +22,7 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
           body: credentials,
         }),
-        transformResponse: (response: { data: LoginResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
         invalidatesTags: (_result, _error, _credentials) => [
           'Auth',
           { type: 'User', id: 'me' },
@@ -35,7 +36,7 @@ export const authApi = api.injectEndpoints({
           url: '/auth/logout',
           method: 'POST',
         }),
-        transformResponse: (response: { data: MessageResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
         invalidatesTags: () => [
           'Auth',
           { type: 'User', id: 'me' },
@@ -49,7 +50,7 @@ export const authApi = api.injectEndpoints({
           url: '/auth/refresh-token',
           method: 'POST',
         }),
-        transformResponse: (response: { data: RefreshTokenResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
       }),
 
       // Verify email
@@ -58,7 +59,7 @@ export const authApi = api.injectEndpoints({
           url: `/auth/verify-email?token=${encodeURIComponent(token)}`,
           method: 'POST',
         }),
-        transformResponse: (response: { data: MessageResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
       }),
 
       // Resend verification email
@@ -68,7 +69,7 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
           body,
         }),
-        transformResponse: (response: { data: MessageResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
       }),
 
       // Forgot password
@@ -78,7 +79,7 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
           body,
         }),
-        transformResponse: (response: { data: MessageResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
       }),
 
       // Reset password
@@ -88,7 +89,7 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
           body,
         }),
-        transformResponse: (response: { data: MessageResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
       }),
 
       // Change password
@@ -98,7 +99,7 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
           body,
         }),
-        transformResponse: (response: { data: MessageResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
         invalidatesTags: ['Auth'],
       }),
 
@@ -109,7 +110,7 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
           body,
         }),
-        transformResponse: (response: { data: MessageResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
       }),
 
       // Verify email change
@@ -119,7 +120,7 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
           body,
         }),
-        transformResponse: (response: { data: LoginResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
         invalidatesTags: ['User'],
       }),
 
@@ -130,7 +131,7 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
           body,
         }),
-        transformResponse: (response: { data: MessageResponse }) => response.data,
+        transformResponse: unwrapApiResponse,
       }),
   }),
 });

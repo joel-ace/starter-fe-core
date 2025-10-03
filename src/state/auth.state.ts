@@ -1,7 +1,12 @@
 import { useAppSelector } from '../hooks/store.hooks';
+import {
+  selectIsAuthenticated,
+  selectAuthLoading,
+  selectAuthState,
+} from './selectors/auth.selectors';
 
 export const authState = {
-  useIsAuthenticated: () => useAppSelector((state) => state.auth.isAuthenticated),
-  useIsLoading: () => useAppSelector((state) => state.auth.isLoading),
-  useAuthState: () => useAppSelector((state) => state.auth),
+  useIsAuthenticated: () => useAppSelector(selectIsAuthenticated),
+  useIsLoading: () => useAppSelector(selectAuthLoading),
+  useAuthState: () => useAppSelector(selectAuthState),
 };

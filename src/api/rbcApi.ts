@@ -18,6 +18,7 @@ import type {
   GetAbilitiesBySubjectResponse,
   RoleWithAbilities,
 } from '../types/rbc.types';
+import { unwrapApiResponse } from './apiHelpers';
 
 export const rbcApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -30,21 +31,21 @@ export const rbcApi = api.injectEndpoints({
         method: 'POST',
         body,
       }),
-      transformResponse: (response: { data: CreateRoleResponse }) => response.data,
+      transformResponse: unwrapApiResponse,
       invalidatesTags: ['Role'],
     }),
 
     // Get all roles
     getAllRoles: build.query<RoleWithAbilities[], void>({
       query: () => '/roles',
-      transformResponse: (response: { data: RoleWithAbilities[] }) => response.data,
+      transformResponse: unwrapApiResponse,
       providesTags: ['Role'],
     }),
 
     // Get role by ID
     getRoleById: build.query<GetRoleResponse, string>({
       query: (id: string) => `/roles/${id}`,
-      transformResponse: (response: { data: GetRoleResponse }) => response.data,
+      transformResponse: unwrapApiResponse,
       providesTags: ['Role'],
     }),
 
@@ -55,7 +56,7 @@ export const rbcApi = api.injectEndpoints({
         method: 'PATCH',
         body,
       }),
-      transformResponse: (response: { data: GetRoleResponse }) => response.data,
+      transformResponse: unwrapApiResponse,
       invalidatesTags: ['Role'],
     }),
 
@@ -65,7 +66,7 @@ export const rbcApi = api.injectEndpoints({
         url: `/roles/${id}`,
         method: 'DELETE',
       }),
-      transformResponse: (response: { data: RbcMessageResponse }) => response.data,
+      transformResponse: unwrapApiResponse,
       invalidatesTags: ['Role'],
     }),
 
@@ -74,14 +75,14 @@ export const rbcApi = api.injectEndpoints({
     // Get RBC metadata (abilities, subjects, actions)
     getRbcMetadata: build.query<RbcMetadata, void>({
       query: () => '/roles/metadata',
-      transformResponse: (response: { data: RbcMetadata }) => response.data,
+      transformResponse: unwrapApiResponse,
       providesTags: ['Role'],
     }),
 
     // Get abilities by subject
     getAbilitiesBySubject: build.query<GetAbilitiesBySubjectResponse, string>({
       query: (subject: string) => `/roles/subjects/${subject}`,
-      transformResponse: (response: { data: GetAbilitiesBySubjectResponse }) => response.data,
+      transformResponse: unwrapApiResponse,
       providesTags: ['Role'],
     }),
 
@@ -94,7 +95,7 @@ export const rbcApi = api.injectEndpoints({
         method: 'POST',
         body,
       }),
-      transformResponse: (response: { data: RbcMessageResponse }) => response.data,
+      transformResponse: unwrapApiResponse,
       invalidatesTags: (_result, _error, { userId }) => [
         { type: 'User', id: userId },
         { type: 'User', id: 'LIST' },
@@ -108,7 +109,7 @@ export const rbcApi = api.injectEndpoints({
         url: `/roles/users/${userId}/remove-role`,
         method: 'POST',
       }),
-      transformResponse: (response: { data: RbcMessageResponse }) => response.data,
+      transformResponse: unwrapApiResponse,
       invalidatesTags: (_result, _error, userId) => [
         { type: 'User', id: userId },
         { type: 'User', id: 'LIST' },
@@ -119,7 +120,7 @@ export const rbcApi = api.injectEndpoints({
     // Get user role
     getUserRole: build.query<GetUserRoleResponse, string>({
       query: (userId: string) => `/roles/users/${userId}/role`,
-      transformResponse: (response: { data: GetUserRoleResponse }) => response.data,
+      transformResponse: unwrapApiResponse,
       providesTags: (_result, _error, userId) => [
         { type: 'User', id: userId },
         'Role',
@@ -135,7 +136,7 @@ export const rbcApi = api.injectEndpoints({
         method: 'POST',
         body,
       }),
-      transformResponse: (response: { data: GrantAbilityResponse }) => response.data,
+      transformResponse: unwrapApiResponse,
       invalidatesTags: (_result, _error, { userId }) => [
         { type: 'User', id: userId },
         { type: 'User', id: 'LIST' },
@@ -148,7 +149,7 @@ export const rbcApi = api.injectEndpoints({
         url: `/roles/users/${userId}/abilities/${abilityId}`,
         method: 'DELETE',
       }),
-      transformResponse: (response: { data: RbcMessageResponse }) => response.data,
+      transformResponse: unwrapApiResponse,
       invalidatesTags: (_result, _error, { userId }) => [
         { type: 'User', id: userId },
         { type: 'User', id: 'LIST' },
@@ -158,7 +159,7 @@ export const rbcApi = api.injectEndpoints({
     // Get user abilities
     getUserAbilities: build.query<GetUserAbilitiesResponse, { userId: string; format?: 'simple' | 'full' }>({
       query: ({ userId, format = 'full' }) => `/roles/users/${userId}/abilities?format=${format}`,
-      transformResponse: (response: { data: GetUserAbilitiesResponse }) => response.data,
+      transformResponse: unwrapApiResponse,
       providesTags: (_result, _error, { userId }) => [{ type: 'User', id: userId }],
       keepUnusedDataFor: 0,
     }),
@@ -172,13 +173,36 @@ export const rbcApi = api.injectEndpoints({
         method: 'POST',
         body,
       }),
-      transformResponse: (response: { data: CheckPermissionsResponse }) => response.data,
+      transformResponse: unwrapApiResponse,
     }),
 
     // Check my permission (current user)
     checkMyPermission: build.query<CheckMyPermissionResponse, CheckMyPermissionRequest>({
       query: ({ action, subject }) => `/roles/me/permissions?action=${action}&subject=${subject}`,
-      transformResponse: (response: { data: CheckMyPermissionResponse }) => response.data,
+      transformResponse: unwrapApiResponse,
+    }),
+
+    // ==================== Role Abilities ====================
+
+    // Grant ability to role
+    grantRoleAbility: build.mutation<GrantAbilityResponse, Omit<GrantAbilityRequest, 'userId'> & { roleId: string }>({
+      query: ({ roleId, ...body }) => ({
+        url: `/roles/${roleId}/grant-ability`,
+        method: 'POST',
+        body,
+      }),
+      transformResponse: unwrapApiResponse,
+      invalidatesTags: ['Role'],
+    }),
+
+    // Revoke ability from role
+    revokeRoleAbility: build.mutation<RbcMessageResponse, { roleId: string; abilityId: string }>({
+      query: ({ roleId, abilityId }) => ({
+        url: `/roles/${roleId}/abilities/${abilityId}`,
+        method: 'DELETE',
+      }),
+      transformResponse: unwrapApiResponse,
+      invalidatesTags: ['Role'],
     }),
   }),
 });
@@ -215,4 +239,8 @@ export const {
   // Permission checks
   useCheckPermissionsMutation,
   useCheckMyPermissionQuery,
+
+  // Role abilities
+  useGrantRoleAbilityMutation,
+  useRevokeRoleAbilityMutation,
 } = rbcApi;

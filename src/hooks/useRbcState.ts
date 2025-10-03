@@ -14,14 +14,9 @@ import {
   selectCustomRoles,
   selectUserAbilities,
   selectRbcMetadata,
-  selectAvailableActions,
-  selectAvailableSubjects,
-} from '../store/slices/rbcSelectors';
+} from '../state/selectors';
 
-/**
- * Hook to access all roles from the Redux store
- * Automatically fetches roles if not already loaded
- */
+// access all roles from the Redux store
 export function useRoles() {
   const roles = useSelector(selectAllRoles);
   const loading = useSelector(selectRolesLoading);
@@ -34,9 +29,7 @@ export function useRoles() {
   };
 }
 
-/**
- * Hook to access a specific role by ID from the Redux store
- */
+// Hook to access a specific role by ID from the Redux store
 export function useRole(roleId: string) {
   const role = useSelector(selectRoleById(roleId));
   const { isLoading, error } = useGetAllRolesQuery();
@@ -48,9 +41,7 @@ export function useRole(roleId: string) {
   };
 }
 
-/**
- * Hook to access system roles from the Redux store
- */
+// Hook to access system roles from the Redux store
 export function useSystemRoles() {
   const systemRoles = useSelector(selectSystemRoles);
   const { isLoading, error } = useGetAllRolesQuery();
@@ -62,9 +53,7 @@ export function useSystemRoles() {
   };
 }
 
-/**
- * Hook to access custom (non-system) roles from the Redux store
- */
+// Hook to access custom (non-system) roles from the Redux store
 export function useCustomRoles() {
   const customRoles = useSelector(selectCustomRoles);
   const { isLoading, error } = useGetAllRolesQuery();
@@ -76,9 +65,7 @@ export function useCustomRoles() {
   };
 }
 
-/**
- * Hook to access the currently selected role from the Redux store
- */
+// Hook to access the currently selected role from the Redux store
 export function useSelectedRole() {
   const selectedRole = useSelector(selectSelectedRole);
 
@@ -87,10 +74,7 @@ export function useSelectedRole() {
   };
 }
 
-/**
- * Hook to access user abilities from the Redux store
- * Automatically fetches abilities if not already loaded
- */
+// access user abilities from the Redux store
 export function useUserAbilitiesState(userId: string, format: 'simple' | 'full' = 'full') {
   const abilities = useSelector(selectUserAbilities(userId));
   const { isLoading, error } = useGetUserAbilitiesQuery({ userId, format });
@@ -102,10 +86,7 @@ export function useUserAbilitiesState(userId: string, format: 'simple' | 'full' 
   };
 }
 
-/**
- * Hook to access user role from the Redux store
- * Automatically fetches the role if not already loaded
- */
+// access user role from the Redux store
 export function useUserRoleState(userId: string) {
   const { data, isLoading, error } = useGetUserRoleQuery(userId);
 
@@ -116,20 +97,15 @@ export function useUserRoleState(userId: string) {
   };
 }
 
-/**
- * Hook to access RBC metadata (available actions, subjects, abilities) from the Redux store
- * Automatically fetches metadata if not already loaded
- */
+// access RBC metadata (available actions, subjects, abilities) from the Redux store
 export function useRbcMetadata() {
   const metadata = useSelector(selectRbcMetadata);
-  const actions = useSelector(selectAvailableActions);
-  const subjects = useSelector(selectAvailableSubjects);
   const { isLoading, error } = useGetRbcMetadataQuery();
 
   return {
     metadata,
-    actions,
-    subjects,
+    actions: metadata?.actions ?? [],
+    subjects: metadata?.subjects ?? [],
     isLoading,
     error,
   };

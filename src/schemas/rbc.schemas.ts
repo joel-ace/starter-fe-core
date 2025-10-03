@@ -45,6 +45,15 @@ export const GrantAbilitySchema = z.object({
   inverted: commonValidators.inverted(),
 });
 
+export const GrantRoleAbilitySchema = z.object({
+  roleId: commonValidators.roleId(),
+  action: commonValidators.action(),
+  subject: commonValidators.subject(),
+  conditions: commonValidators.conditions(),
+  fields: commonValidators.fields(),
+  inverted: commonValidators.inverted(),
+});
+
 // Permission check schemas
 const basePermissionCheckFields = {
   action: commonValidators.action(),
@@ -69,5 +78,6 @@ export type CreateRoleFormData = z.infer<typeof CreateRoleSchema>;
 export type UpdateRoleFormData = z.infer<typeof UpdateRoleSchema>;
 export type AssignRoleFormData = z.infer<typeof AssignRoleSchema>;
 export type GrantAbilityFormData = z.infer<typeof GrantAbilitySchema>;
+export type GrantRoleAbilityFormData = z.infer<typeof GrantRoleAbilitySchema>;
 export type CheckPermissionsFormData = z.infer<typeof CheckPermissionsSchema>;
 export type CheckMyPermissionFormData = z.infer<typeof CheckMyPermissionSchema>;

@@ -11,7 +11,7 @@ import {
   selectRbcMetadata,
   selectAvailableActions,
   selectAvailableSubjects,
-} from '../store/slices/rbcSelectors';
+} from './selectors/rbc.selectors';
 
 export const rbcState = {
   // Complete RBC state
@@ -34,6 +34,3 @@ export const rbcState = {
   useAvailableActions: () => useAppSelector(selectAvailableActions),
   useAvailableSubjects: () => useAppSelector(selectAvailableSubjects),
 };
-
-// Export selectors for direct use
-export * from '../store/slices/rbcSelectors';

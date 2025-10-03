@@ -1,2 +1,3 @@
-// Utility functions - placeholder for Phase 2
+// Utility functions
 export * from './cookie.utils';
+export * from './performance';

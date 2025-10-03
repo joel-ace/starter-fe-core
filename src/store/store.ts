@@ -4,12 +4,13 @@ import authReducer from './slices/authSlice';
 import userReducer from './slices/userSlice';
 import rbcReducer from './slices/rbcSlice';
 import type { CookieHandler } from '../types/api.types';
+import { AppType, CredentialsType } from '../types/api.types';
 import { setCookieHandler, configureBaseQuery } from '../api/baseApi';
 
 export interface StoreConfig {
   baseUrl: string;
-  credentials?: 'include' | 'omit' | 'same-origin';
-  appType?: 'Web' | 'Mobile';
+  credentials?: CredentialsType;
+  appType?: AppType;
   cookieHandler?: CookieHandler;
   extensions?: {
     reducers?: Record<string, Reducer>;
