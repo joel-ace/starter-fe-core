@@ -1,0 +1,98 @@
+{
+  "name": "@ikerile/fe-core",
+  "version": "0.1.0",
+  "description": "Shared frontend core library for Ikerile web and mobile apps",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.mjs",
+      "require": "./dist/api.js"
+    },
+    "./hooks": {
+      "types": "./dist/hooks.d.ts",
+      "import": "./dist/hooks.mjs",
+      "require": "./dist/hooks.js"
+    },
+    "./state": {
+      "types": "./dist/state.d.ts",
+      "import": "./dist/state.mjs",
+      "require": "./dist/state.js"
+    },
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "import": "./dist/types.mjs",
+      "require": "./dist/types.js"
+    },
+    "./schemas": {
+      "types": "./dist/schemas.d.ts",
+      "import": "./dist/schemas.mjs",
+      "require": "./dist/schemas.js"
+    },
+    "./utils": {
+      "types": "./dist/utils.d.ts",
+      "import": "./dist/utils.mjs",
+      "require": "./dist/utils.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint src --ext .ts,.tsx",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "yarn clean && yarn build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ikerile/fe-core.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "@ikerile:registry": "https://npm.pkg.github.com"
+  },
+  "keywords": [
+    "react",
+    "react-native",
+    "redux",
+    "forms",
+    "api-client"
+  ],
+  "author": "Ikerile",
+  "license": "UNLICENSED",
+  "private": true,
+  "peerDependencies": {
+    "@hookform/resolvers": "^3.x",
+    "@reduxjs/toolkit": "^2.x",
+    "react": "^18.x",
+    "react-hook-form": "^7.x",
+    "react-redux": "^9.x",
+    "zod": "^3.x"
+  },
+  "devDependencies": {
+    "@hookform/resolvers": "^3.9.1",
+    "@reduxjs/toolkit": "^2.5.0",
+    "@types/node": "^22.10.7",
+    "@types/react": "^18.3.18",
+    "@typescript-eslint/eslint-plugin": "^8.20.0",
+    "@typescript-eslint/parser": "^8.20.0",
+    "eslint": "^9.18.0",
+    "react": "^18.3.1",
+    "react-hook-form": "^7.54.2",
+    "react-redux": "^9.2.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.3",
+    "zod": "^3.24.1"
+  }
+}

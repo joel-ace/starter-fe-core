@@ -1,0 +1,24 @@
+# Source files (only ship dist/)
+src/
+*.ts
+!*.d.ts
+
+# Config files
+tsconfig.json
+tsup.config.ts
+.eslintrc.js
+.prettierrc
+
+# Development
+*.test.ts
+*.spec.ts
+*.test.tsx
+*.spec.tsx
+coverage/
+.github/
+
+# Misc
+.DS_Store
+*.log
+.yalc
+yalc.lock
