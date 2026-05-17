@@ -1,6 +1,5 @@
 import type { ApiResponse } from '../types/api.types';
 
-// Utility to unwrap backend API responses
 export const unwrapApiResponse = <T>(response: { data: T }): T => {
   return response.data;
 };

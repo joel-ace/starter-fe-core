@@ -5,8 +5,6 @@ import {
   selectAuthState,
 } from './selectors/auth.selectors';
 
-export const authState = {
-  useIsAuthenticated: () => useAppSelector(selectIsAuthenticated),
-  useIsLoading: () => useAppSelector(selectAuthLoading),
-  useAuthState: () => useAppSelector(selectAuthState),
-};
+export const useIsAuthenticated = () => useAppSelector(selectIsAuthenticated);
+export const useIsLoading = () => useAppSelector(selectAuthLoading);
+export const useAuthState = () => useAppSelector(selectAuthState);

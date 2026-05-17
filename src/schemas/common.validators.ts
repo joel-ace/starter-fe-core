@@ -52,7 +52,7 @@ export const commonValidators = {
  * Common refinements for password matching
  */
 export const passwordMatchRefinement = (
-  schema: z.ZodObject<any>,
+  schema: z.ZodObject<z.ZodRawShape>,
   passwordField: string = 'password',
   confirmField: string = 'confirmPassword'
 ) =>

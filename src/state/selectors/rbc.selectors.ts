@@ -20,20 +20,8 @@ export const selectSelectedRole = createSelector(
   (rbc) => rbc.selectedRole
 );
 
-// Memoized factory for selectRoleById to prevent recreation
-const roleByIdCache = new Map();
-export const selectRoleById = (roleId: string) => {
-  if (!roleByIdCache.has(roleId)) {
-    roleByIdCache.set(
-      roleId,
-      createSelector(
-        selectAllRoles,
-        (roles) => roles.find((role) => role.id === roleId)
-      )
-    );
-  }
-  return roleByIdCache.get(roleId)!;
-};
+export const selectRoleById = (roleId: string) =>
+  createSelector(selectAllRoles, (roles) => roles.find((role) => role.id === roleId));
 
 export const selectSystemRoles = createSelector(
   selectAllRoles,
@@ -45,20 +33,8 @@ export const selectCustomRoles = createSelector(
   (roles) => roles.filter((role) => !role.isSystem)
 );
 
-// User abilities selectors with memoization
-const userAbilitiesCache = new Map();
-export const selectUserAbilities = (userId: string) => {
-  if (!userAbilitiesCache.has(userId)) {
-    userAbilitiesCache.set(
-      userId,
-      createSelector(
-        selectRbc,
-        (rbc) => rbc.userAbilities[userId]
-      )
-    );
-  }
-  return userAbilitiesCache.get(userId)!;
-};
+export const selectUserAbilities = (userId: string) =>
+  createSelector(selectRbc, (rbc) => rbc.userAbilities[userId]);
 
 export const selectAllUserAbilities = createSelector(
   selectRbc,

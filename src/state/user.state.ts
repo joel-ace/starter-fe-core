@@ -8,11 +8,9 @@ import {
   selectIsEmailVerified,
 } from './selectors/user.selectors';
 
-export const userState = {
-  useCurrentUser: () => useAppSelector(selectCurrentUser),
-  useUserState: () => useAppSelector(selectUser),
-  useCurrentUserId: () => useAppSelector(selectCurrentUserId),
-  useCurrentUserEmail: () => useAppSelector(selectCurrentUserEmail),
-  useCurrentUserFullName: () => useAppSelector(selectCurrentUserFullName),
-  useIsEmailVerified: () => useAppSelector(selectIsEmailVerified),
-};
+export const useCurrentUser =  () => useAppSelector(selectCurrentUser);
+export const useUserState =  () => useAppSelector(selectUser);
+export const useCurrentUserId =  () => useAppSelector(selectCurrentUserId);
+export const useCurrentUserEmail =  () => useAppSelector(selectCurrentUserEmail);
+export const useCurrentUserFullName =  () => useAppSelector(selectCurrentUserFullName);
+export const useIsEmailVerified =  () => useAppSelector(selectIsEmailVerified);

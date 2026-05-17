@@ -126,7 +126,7 @@ export const createDynamicBaseQuery = (): BaseQueryFn<string | FetchArgs, unknow
 
             // Retry the original request after refresh completes
             result = await baseQuery(args, api, extraOptions);
-          } catch (error) {
+          } catch (_error) {
             return result;
           }
         }

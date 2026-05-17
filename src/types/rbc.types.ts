@@ -100,7 +100,7 @@ export interface GrantAbilityRequest {
   userId: string;
   action: string;
   subject: string;
-  conditions?: Record<string, any>;
+  conditions?: Record<string, unknown>;
   fields?: string[];
   inverted?: boolean;
 }

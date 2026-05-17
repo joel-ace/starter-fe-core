@@ -90,28 +90,29 @@ This package is designed for local development using `yalc`.
 
 ### Local Development Workflow
 
-1. **In fe-core package:**
-   ```bash
-   yarn install
-   yarn build        # Build once
-   yarn dev          # Or watch mode
-   yalc publish      # Publish to local yalc store
-   ```
+**One-time setup** — install yalc globally and link fe-core into the consuming app:
+```bash
+npm install -g yalc
 
-2. **In consuming app (web/mobile):**
-   ```bash
-   yalc add @ikerile/fe-core
-   yarn install
-   ```
+# In consuming app
+yalc add @ikerile/fe-core
+yarn install
+```
 
-3. **Update after changes:**
-   ```bash
-   # In fe-core
-   yalc push
+**Daily development** — start both in separate terminals:
+```bash
+# Terminal 1: fe-core (rebuilds and pushes to consuming app on every change)
+yarn dev
 
-   # Or in consuming app
-   yalc update
-   ```
+# Terminal 2: consuming app (HMR picks up changes automatically)
+yarn dev
+```
+
+**When done** — restore the published package in the consuming app:
+```bash
+yalc remove @ikerile/fe-core
+yarn install
+```
 
 ## Publishing
 

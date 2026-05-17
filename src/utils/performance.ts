@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { Ability } from '../types/rbc.types';
 
 export function areAbilitiesEqual(a: Ability[], b: Ability[]): boolean {
@@ -17,7 +18,7 @@ export function areAbilitiesEqual(a: Ability[], b: Ability[]): boolean {
   return true;
 }
 
-export function shallowEqual<T extends Record<string, any>>(a: T, b: T): boolean {
+export function shallowEqual<T extends Record<string, unknown>>(a: T, b: T): boolean {
   if (a === b) return true;
 
   const keysA = Object.keys(a);
@@ -33,7 +34,7 @@ export function shallowEqual<T extends Record<string, any>>(a: T, b: T): boolean
 }
 
 export function useStableReference<T>(value: T, isEqual: (a: T, b: T) => boolean = Object.is): T {
-  const ref = { current: value };
+  const ref = useRef<T>(value);
 
   if (!isEqual(ref.current, value)) {
     ref.current = value;

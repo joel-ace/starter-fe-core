@@ -1,3 +1,4 @@
+import { execSync } from 'child_process';
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
@@ -26,4 +27,7 @@ export default defineConfig({
     '@hookform/resolvers',
     'zod',
   ],
+  async onSuccess() {
+    execSync('yalc push --private', { stdio: 'inherit' });
+  },
 });

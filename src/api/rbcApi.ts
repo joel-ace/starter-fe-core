@@ -15,7 +15,6 @@ import type {
   GetUserRoleResponse,
   RbcMessageResponse,
   RbcMetadata,
-  GetAbilitiesBySubjectResponse,
   RoleWithAbilities,
 } from '../types/rbc.types';
 import { unwrapApiResponse } from './apiHelpers';
@@ -32,21 +31,27 @@ export const rbcApi = api.injectEndpoints({
         body,
       }),
       transformResponse: unwrapApiResponse,
-      invalidatesTags: ['Role'],
+      invalidatesTags: [{ type: 'Role' as const, id: 'LIST' }],
     }),
 
     // Get all roles
     getAllRoles: build.query<RoleWithAbilities[], void>({
       query: () => '/roles',
       transformResponse: unwrapApiResponse,
-      providesTags: ['Role'],
+      providesTags: (result) =>
+        result
+          ? [
+              ...result.map((role) => ({ type: 'Role' as const, id: role.id })),
+              { type: 'Role' as const, id: 'LIST' },
+            ]
+          : [{ type: 'Role' as const, id: 'LIST' }],
     }),
 
     // Get role by ID
     getRoleById: build.query<GetRoleResponse, string>({
       query: (id: string) => `/roles/${id}`,
       transformResponse: unwrapApiResponse,
-      providesTags: ['Role'],
+      providesTags: (_result, _error, id) => [{ type: 'Role' as const, id }],
     }),
 
     // Update role
@@ -57,7 +62,10 @@ export const rbcApi = api.injectEndpoints({
         body,
       }),
       transformResponse: unwrapApiResponse,
-      invalidatesTags: ['Role'],
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: 'Role' as const, id },
+        { type: 'Role' as const, id: 'LIST' },
+      ],
     }),
 
     // Delete role
@@ -67,7 +75,10 @@ export const rbcApi = api.injectEndpoints({
         method: 'DELETE',
       }),
       transformResponse: unwrapApiResponse,
-      invalidatesTags: ['Role'],
+      invalidatesTags: (_result, _error, id) => [
+        { type: 'Role' as const, id },
+        { type: 'Role' as const, id: 'LIST' },
+      ],
     }),
 
     // ==================== Metadata ====================
@@ -76,14 +87,7 @@ export const rbcApi = api.injectEndpoints({
     getRbcMetadata: build.query<RbcMetadata, void>({
       query: () => '/roles/metadata',
       transformResponse: unwrapApiResponse,
-      providesTags: ['Role'],
-    }),
-
-    // Get abilities by subject
-    getAbilitiesBySubject: build.query<GetAbilitiesBySubjectResponse, string>({
-      query: (subject: string) => `/roles/subjects/${subject}`,
-      transformResponse: unwrapApiResponse,
-      providesTags: ['Role'],
+      providesTags: [{ type: 'Role' as const, id: 'METADATA' }],
     }),
 
     // ==================== User Role Assignment ====================
@@ -99,7 +103,6 @@ export const rbcApi = api.injectEndpoints({
       invalidatesTags: (_result, _error, { userId }) => [
         { type: 'User', id: userId },
         { type: 'User', id: 'LIST' },
-        'Role',
       ],
     }),
 
@@ -113,7 +116,6 @@ export const rbcApi = api.injectEndpoints({
       invalidatesTags: (_result, _error, userId) => [
         { type: 'User', id: userId },
         { type: 'User', id: 'LIST' },
-        'Role',
       ],
     }),
 
@@ -121,10 +123,7 @@ export const rbcApi = api.injectEndpoints({
     getUserRole: build.query<GetUserRoleResponse, string>({
       query: (userId: string) => `/roles/users/${userId}/role`,
       transformResponse: unwrapApiResponse,
-      providesTags: (_result, _error, userId) => [
-        { type: 'User', id: userId },
-        'Role',
-      ],
+      providesTags: (_result, _error, userId) => [{ type: 'User', id: userId }],
     }),
 
     // ==================== User Abilities ====================
@@ -192,7 +191,7 @@ export const rbcApi = api.injectEndpoints({
         body,
       }),
       transformResponse: unwrapApiResponse,
-      invalidatesTags: ['Role'],
+      invalidatesTags: (_result, _error, { roleId }) => [{ type: 'Role' as const, id: roleId }],
     }),
 
     // Revoke ability from role
@@ -202,7 +201,7 @@ export const rbcApi = api.injectEndpoints({
         method: 'DELETE',
       }),
       transformResponse: unwrapApiResponse,
-      invalidatesTags: ['Role'],
+      invalidatesTags: (_result, _error, { roleId }) => [{ type: 'Role' as const, id: roleId }],
     }),
   }),
 });
@@ -224,7 +223,6 @@ export const {
 
   // Metadata
   useGetRbcMetadataQuery,
-  useGetAbilitiesBySubjectQuery,
 
   // User role assignment
   useAssignRoleMutation,

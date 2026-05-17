@@ -4,7 +4,6 @@ import {
   useForgotPasswordMutation,
   useResetPasswordMutation,
 } from '../../api/authApi';
-import { useAppSelector } from '../store.hooks';
 import {
   LoginSchema,
   ChangePasswordSchema,
@@ -12,77 +11,44 @@ import {
   ResetPasswordSchema,
 } from '../../schemas/auth.schemas';
 import { createFormHook } from './createFormHook';
+import type { ChangePasswordRequest } from '../../types/auth.types';
 
-// Form hook for user login with auth state
-export function useLoginForm() {
-  const data = useAppSelector((state) => ({
-    isAuthenticated: state.auth.isAuthenticated,
-    user: state.user.currentUser,
-  }));
+export const useLoginForm = createFormHook(
+  LoginSchema,
+  useLoginMutation,
+  { email: '', password: '' },
+);
 
-  const formHook = createFormHook(LoginSchema, useLoginMutation, {
-    email: '',
-    password: '',
-  })();
+export const useChangePasswordForm = createFormHook(
+  ChangePasswordSchema,
+  useChangePasswordMutation,
+  { currentPassword: '', password: '', confirmPassword: '' },
+  {
+    transform: (data): ChangePasswordRequest => ({
+      currentPassword: data.currentPassword,
+      newPassword: data.password,
+      confirmPassword: data.confirmPassword,
+    }),
+  }
+);
 
-  return {
-    ...formHook,
-    data,
-  };
-}
+export const useForgotPasswordForm = createFormHook(
+  ForgotPasswordSchema,
+  useForgotPasswordMutation,
+  { email: '' }
+);
 
-// Form hook for changing user password
-export function useChangePasswordForm() {
-  const formHook = createFormHook(
-    ChangePasswordSchema,
-    useChangePasswordMutation,
-    { currentPassword: '', password: '', confirmPassword: '' },
-    {
-      transform: (data) => ({
-        currentPassword: data.currentPassword,
-        newPassword: data.password,
+export const useResetPasswordForm = (token: string) => createFormHook(
+  ResetPasswordSchema,
+  useResetPasswordMutation,
+  { password: '', confirmPassword: '' },
+  { 
+    transform: (data) => ({
+      token,
+      body: {
+        password: data.password,
         confirmPassword: data.confirmPassword,
-      }),
-    }
-  )();
-
-  return {
-    ...formHook,
-    data: null,
-  };
-}
-
-// Form hook for requesting password reset email
-export function useForgotPasswordForm() {
-  const formHook = createFormHook(ForgotPasswordSchema, useForgotPasswordMutation, {
-    email: '',
-  })();
-
-  return {
-    ...formHook,
-    data: null,
-  };
-}
-
-// Form hook for resetting password with token
-export function useResetPasswordForm(token: string) {
-  const formHook = createFormHook(
-    ResetPasswordSchema,
-    useResetPasswordMutation,
-    { password: '', confirmPassword: '' },
-    {
-      transform: (data) => ({
-        token,
-        body: {
-          password: data.password,
-          confirmPassword: data.confirmPassword,
-        },
-      }),
-    }
-  )();
-
-  return {
-    ...formHook,
-    data: null,
-  };
-}
+      },
+    }),
+  }
+)();

@@ -2,46 +2,56 @@ import { useCallback, useMemo } from 'react';
 import { useGetUserAbilitiesQuery, useCheckMyPermissionQuery } from '../api/rbcApi';
 import type { Ability } from '../types/rbc.types';
 
-// Create a permission map for O(1) lookups instead of O(n) array iteration
-const createPermissionMap = (abilities: Ability[]): Set<string> => {
-  const permissionSet = new Set<string>();
+type PermissionMap = { grants: Set<string>; denials: Set<string> };
+
+const expandKeys = (action: string, subject: string): string[] => {
+  const keys: string[] = [`${action}:${subject}`];
+  if (action === 'manage') {
+    if (subject === 'all') {
+      keys.push('*:*');
+    } else {
+      keys.push(`*:${subject}`);
+    }
+  }
+  if (subject === 'all') {
+    keys.push(`${action}:*`);
+  }
+  return keys;
+};
+
+const createPermissionMap = (abilities: Ability[]): PermissionMap => {
+  const grants = new Set<string>();
+  const denials = new Set<string>();
 
   for (const ability of abilities) {
-    if (!ability.inverted) {
-      // Store exact permission
-      permissionSet.add(`${ability.action}:${ability.subject}`);
-
-      // Handle wildcard cases
-      if (ability.action === 'manage') {
-        // manage:all grants everything
-        if (ability.subject === 'all') {
-          permissionSet.add('*:*');
-        } else {
-          // manage:Subject grants all actions on that subject
-          permissionSet.add(`*:${ability.subject}`);
-        }
-      }
-
-      if (ability.subject === 'all') {
-        // action:all grants that action on all subjects
-        permissionSet.add(`${ability.action}:*`);
-      }
+    const target = ability.inverted ? denials : grants;
+    for (const key of expandKeys(ability.action, ability.subject)) {
+      target.add(key);
     }
   }
 
-  return permissionSet;
+  return { grants, denials };
 };
 
-const checkPermission = (permissionMap: Set<string>, action: string, subject: string): boolean => {
-  // Check for exact match
-  if (permissionMap.has(`${action}:${subject}`)) return true;
+const checkPermission = (permissionMap: PermissionMap, action: string, subject: string): boolean => {
+  const { grants, denials } = permissionMap;
+  const exact = `${action}:${subject}`;
 
-  // Check for wildcard matches
-  if (permissionMap.has('*:*')) return true; // manage:all
-  if (permissionMap.has(`*:${subject}`)) return true; // manage:Subject
-  if (permissionMap.has(`${action}:*`)) return true; // action:all
+  if (
+    denials.has(exact) ||
+    denials.has('*:*') ||
+    denials.has(`*:${subject}`) ||
+    denials.has(`${action}:*`)
+  ) {
+    return false;
+  }
 
-  return false;
+  return (
+    grants.has(exact) ||
+    grants.has('*:*') ||
+    grants.has(`*:${subject}`) ||
+    grants.has(`${action}:*`)
+  );
 };
 
 export function usePermissions(userId: string = 'me') {
@@ -52,7 +62,6 @@ export function usePermissions(userId: string = 'me') {
 
   const computedAbilities = abilities?.computedAbilities ?? [];
 
-  // Memoize permission map to avoid recalculating on every render
   const permissionMap = useMemo(
     () => createPermissionMap(computedAbilities),
     [computedAbilities]
