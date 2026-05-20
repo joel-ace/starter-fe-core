@@ -1,4 +1,3 @@
-import { execSync } from 'child_process';
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
@@ -10,6 +9,8 @@ export default defineConfig({
     types: 'src/types/index.ts',
     schemas: 'src/schemas/index.ts',
     utils: 'src/utils/index.ts',
+    permissions: 'src/permissions/index.ts',
+    constants: 'src/constants/index.ts',
   },
   format: ['cjs', 'esm'],
   dts: true,
@@ -27,7 +28,4 @@ export default defineConfig({
     '@hookform/resolvers',
     'zod',
   ],
-  async onSuccess() {
-    execSync('yalc push --private', { stdio: 'inherit' });
-  },
 });

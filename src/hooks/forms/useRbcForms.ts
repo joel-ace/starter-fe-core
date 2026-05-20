@@ -1,46 +1,78 @@
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import {
   useCreateRoleMutation,
   useUpdateRoleMutation,
   useAssignRoleMutation,
   useGrantDirectAbilityMutation,
-  useGrantRoleAbilityMutation,
 } from '../../api/rbcApi';
 import {
   CreateRoleSchema,
   UpdateRoleSchema,
   AssignRoleSchema,
   GrantAbilitySchema,
-  GrantRoleAbilitySchema,
 } from '../../schemas/rbc.schemas';
 import { createFormHook } from './createFormHook';
 import type { RoleWithAbilities } from '../../types/rbc.types';
+import type { z } from 'zod';
 
-// Form hook for creating new roles with abilities
+// Form hook for creating new roles
 export const useCreateRoleForm = createFormHook(CreateRoleSchema, useCreateRoleMutation, {
-  name: '',
   displayName: '',
   description: '',
-  abilities: [],
-  isSystem: false,
+  abilityIds: [],
 });
 
-// Form hook for updating existing role details and abilities
-export function useUpdateRoleForm(roleId: string, initialData?: RoleWithAbilities) {
+// Form hook for editing role display name and description
+export const useRoleInfoForm = (roleId: string, onCancel?: () => void) => {
   return createFormHook(
     UpdateRoleSchema,
     useUpdateRoleMutation,
-    initialData || {
-      name: '',
+    { displayName: '', description: '' },
+    { transform: (data) => ({ id: roleId, body: data }), onCancel },
+  )();
+};
+
+export const useUpdateRoleForm = (role?: Partial<RoleWithAbilities> | null, onCancel?: () => void) => {
+  type FormData = z.infer<typeof UpdateRoleSchema>;
+  const [mutation, { isLoading, error }] = useUpdateRoleMutation();
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(UpdateRoleSchema),
+    defaultValues: {
+      abilityIds: [],
       displayName: '',
       description: '',
-      abilities: [],
-      isSystem: false,
     },
-    {
-      transform: (data) => ({ id: roleId, body: data }),
+  });
+
+  useEffect(() => {
+    if (!role) return;
+    form.reset({
+      abilityIds: role.abilities?.map((a) => a.id as string).filter(Boolean) ?? [],
+      displayName: role.displayName ?? '',
+      description: role.description ?? '',
+    });
+  }, [role?.id]);
+
+  const onSubmit = form.handleSubmit(async (data: FormData) => {
+    try {
+      await mutation({ id: role?.id ?? '', body: data }).unwrap();
+      form.reset(data);
+    } catch (err) {
+      console.error('Form submission failed:', err);
+      throw err;
     }
-  )();
-}
+  });
+
+  const handleCancel = () => {
+    form.reset(form.formState.defaultValues as FormData);
+    onCancel?.();
+  };
+
+  return { ...form, form, onSubmit, onCancel: handleCancel, isLoading, error };
+};
 
 // Form hook for assigning roles to users
 export const useAssignRoleForm = createFormHook(AssignRoleSchema, useAssignRoleMutation, {
@@ -51,19 +83,5 @@ export const useAssignRoleForm = createFormHook(AssignRoleSchema, useAssignRoleM
 // Form hook for granting direct abilities to users
 export const useGrantAbilityForm = createFormHook(GrantAbilitySchema, useGrantDirectAbilityMutation, {
   userId: '',
-  action: '',
-  subject: '',
-  conditions: undefined,
-  fields: undefined,
-  inverted: false,
-});
-
-// Form hook for granting abilities to roles
-export const useGrantRoleAbilityForm = createFormHook(GrantRoleAbilitySchema, useGrantRoleAbilityMutation, {
-  roleId: '',
-  action: '',
-  subject: '',
-  conditions: undefined,
-  fields: undefined,
-  inverted: false,
+  abilityId: '',
 });

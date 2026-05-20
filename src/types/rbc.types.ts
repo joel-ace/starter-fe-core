@@ -23,6 +23,7 @@ export interface RoleWithAbilities {
   abilities: Ability[];
   isSystem: boolean;
   isActive: boolean;
+  userCount?: number;
 }
 
 export interface AbilityContext {
@@ -42,9 +43,11 @@ export interface PermissionCheckResult {
 }
 
 export interface AbilityDefinition {
+  id?: string;
   action: string;
   subject: string;
-  description: string;
+  description?: string;
+  displayName?: string;
 }
 
 export interface RbcMetadata {
@@ -76,18 +79,16 @@ export enum SystemRole {
 
 // Request DTOs
 export interface CreateRoleRequest {
-  name: string;
   displayName: string;
   description?: string;
-  abilities?: Ability[];
-  isSystem?: boolean;
+  abilityIds?: string[];
 }
 
 export interface UpdateRoleRequest {
   name?: string;
   displayName?: string;
   description?: string;
-  abilities?: Ability[];
+  abilityIds?: string[];
   isSystem?: boolean;
 }
 
@@ -98,11 +99,7 @@ export interface AssignRoleRequest {
 
 export interface GrantAbilityRequest {
   userId: string;
-  action: string;
-  subject: string;
-  conditions?: Record<string, unknown>;
-  fields?: string[];
-  inverted?: boolean;
+  abilityId: string;
 }
 
 export interface PermissionCheck {
@@ -151,6 +148,11 @@ export interface RbcMessageResponse {
 }
 
 export interface GetAbilitiesBySubjectResponse {
+  subject: string;
+  abilities: AbilityDefinition[];
+}
+
+export interface AbilityGroup {
   subject: string;
   abilities: AbilityDefinition[];
 }

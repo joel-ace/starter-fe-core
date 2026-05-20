@@ -40,6 +40,16 @@
       "types": "./dist/utils.d.ts",
       "import": "./dist/utils.mjs",
       "require": "./dist/utils.js"
+    },
+    "./permissions": {
+      "types": "./dist/permissions.d.ts",
+      "import": "./dist/permissions.mjs",
+      "require": "./dist/permissions.js"
+    },
+    "./constants": {
+      "types": "./dist/constants.d.ts",
+      "import": "./dist/constants.mjs",
+      "require": "./dist/constants.js"
     }
   },
   "files": [
@@ -48,7 +58,9 @@
   ],
   "scripts": {
     "build": "tsup",
-    "dev": "tsup --watch",
+    "postbuild": "yalc push --private",
+    "dev": "tsup --watch --no-dts",
+    "dev:push": "tsup --watch --no-dts --onSuccess 'yalc push --private'",
     "type-check": "tsc --noEmit",
     "lint": "eslint src --ext .ts,.tsx",
     "clean": "rm -rf dist",

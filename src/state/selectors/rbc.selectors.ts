@@ -15,11 +15,6 @@ export const selectRolesLoading = createSelector(
   (rbc) => rbc.rolesLoading
 );
 
-export const selectSelectedRole = createSelector(
-  selectRbc,
-  (rbc) => rbc.selectedRole
-);
-
 export const selectRoleById = (roleId: string) =>
   createSelector(selectAllRoles, (roles) => roles.find((role) => role.id === roleId));
 

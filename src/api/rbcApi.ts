@@ -31,20 +31,13 @@ export const rbcApi = api.injectEndpoints({
         body,
       }),
       transformResponse: unwrapApiResponse,
-      invalidatesTags: [{ type: 'Role' as const, id: 'LIST' }],
+      invalidatesTags: [],
     }),
 
     // Get all roles
     getAllRoles: build.query<RoleWithAbilities[], void>({
       query: () => '/roles',
       transformResponse: unwrapApiResponse,
-      providesTags: (result) =>
-        result
-          ? [
-              ...result.map((role) => ({ type: 'Role' as const, id: role.id })),
-              { type: 'Role' as const, id: 'LIST' },
-            ]
-          : [{ type: 'Role' as const, id: 'LIST' }],
     }),
 
     // Get role by ID
@@ -62,10 +55,6 @@ export const rbcApi = api.injectEndpoints({
         body,
       }),
       transformResponse: unwrapApiResponse,
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: 'Role' as const, id },
-        { type: 'Role' as const, id: 'LIST' },
-      ],
     }),
 
     // Delete role
@@ -75,10 +64,6 @@ export const rbcApi = api.injectEndpoints({
         method: 'DELETE',
       }),
       transformResponse: unwrapApiResponse,
-      invalidatesTags: (_result, _error, id) => [
-        { type: 'Role' as const, id },
-        { type: 'Role' as const, id: 'LIST' },
-      ],
     }),
 
     // ==================== Metadata ====================
@@ -102,7 +87,6 @@ export const rbcApi = api.injectEndpoints({
       transformResponse: unwrapApiResponse,
       invalidatesTags: (_result, _error, { userId }) => [
         { type: 'User', id: userId },
-        { type: 'User', id: 'LIST' },
       ],
     }),
 
@@ -115,7 +99,6 @@ export const rbcApi = api.injectEndpoints({
       transformResponse: unwrapApiResponse,
       invalidatesTags: (_result, _error, userId) => [
         { type: 'User', id: userId },
-        { type: 'User', id: 'LIST' },
       ],
     }),
 
@@ -138,7 +121,6 @@ export const rbcApi = api.injectEndpoints({
       transformResponse: unwrapApiResponse,
       invalidatesTags: (_result, _error, { userId }) => [
         { type: 'User', id: userId },
-        { type: 'User', id: 'LIST' },
       ],
     }),
 
@@ -151,7 +133,6 @@ export const rbcApi = api.injectEndpoints({
       transformResponse: unwrapApiResponse,
       invalidatesTags: (_result, _error, { userId }) => [
         { type: 'User', id: userId },
-        { type: 'User', id: 'LIST' },
       ],
     }),
 

@@ -6,7 +6,6 @@ import { authApi } from '../../api/authApi';
 export interface RbcState {
   // Roles
   roles: RoleWithAbilities[];
-  selectedRole: RoleWithAbilities | null;
   rolesLoading: boolean;
 
   // User abilities cache
@@ -18,7 +17,6 @@ export interface RbcState {
 
 const initialState: RbcState = {
   roles: [],
-  selectedRole: null,
   rolesLoading: false,
   userAbilities: {},
   metadata: null,
@@ -28,12 +26,6 @@ export const rbcSlice = createSlice({
   name: 'rbc',
   initialState,
   reducers: {
-    setSelectedRole: (state, action: PayloadAction<RoleWithAbilities | null>) => {
-      state.selectedRole = action.payload;
-    },
-    clearSelectedRole: (state) => {
-      state.selectedRole = null;
-    },
     clearUserAbilities: (state, action: PayloadAction<string>) => {
       delete state.userAbilities[action.payload];
     },
@@ -94,9 +86,6 @@ export const rbcSlice = createSlice({
         if (index !== -1) {
           state.roles[index] = action.payload;
         }
-        if (state.selectedRole?.id === action.payload.id) {
-          state.selectedRole = action.payload;
-        }
       }
     );
 
@@ -106,9 +95,6 @@ export const rbcSlice = createSlice({
       (state, action) => {
         const roleId = action.meta.arg.originalArgs;
         state.roles = state.roles.filter(r => r.id !== roleId);
-        if (state.selectedRole?.id === roleId) {
-          state.selectedRole = null;
-        }
       }
     );
 
@@ -188,8 +174,6 @@ export const rbcSlice = createSlice({
 });
 
 export const {
-  setSelectedRole,
-  clearSelectedRole,
   clearUserAbilities,
   clearAllUserAbilities,
 } = rbcSlice.actions;

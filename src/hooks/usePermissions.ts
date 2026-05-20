@@ -1,23 +1,9 @@
 import { useCallback, useMemo } from 'react';
 import { useGetUserAbilitiesQuery, useCheckMyPermissionQuery } from '../api/rbcApi';
 import type { Ability } from '../types/rbc.types';
+import { MANAGE_ALL, CURRENT_USER_ID } from '../constants';
 
 type PermissionMap = { grants: Set<string>; denials: Set<string> };
-
-const expandKeys = (action: string, subject: string): string[] => {
-  const keys: string[] = [`${action}:${subject}`];
-  if (action === 'manage') {
-    if (subject === 'all') {
-      keys.push('*:*');
-    } else {
-      keys.push(`*:${subject}`);
-    }
-  }
-  if (subject === 'all') {
-    keys.push(`${action}:*`);
-  }
-  return keys;
-};
 
 const createPermissionMap = (abilities: Ability[]): PermissionMap => {
   const grants = new Set<string>();
@@ -25,9 +11,7 @@ const createPermissionMap = (abilities: Ability[]): PermissionMap => {
 
   for (const ability of abilities) {
     const target = ability.inverted ? denials : grants;
-    for (const key of expandKeys(ability.action, ability.subject)) {
-      target.add(key);
-    }
+    target.add(`${ability.action}:${ability.subject}`);
   }
 
   return { grants, denials };
@@ -37,24 +21,14 @@ const checkPermission = (permissionMap: PermissionMap, action: string, subject: 
   const { grants, denials } = permissionMap;
   const exact = `${action}:${subject}`;
 
-  if (
-    denials.has(exact) ||
-    denials.has('*:*') ||
-    denials.has(`*:${subject}`) ||
-    denials.has(`${action}:*`)
-  ) {
+  if (denials.has(exact) || denials.has(MANAGE_ALL)) {
     return false;
   }
 
-  return (
-    grants.has(exact) ||
-    grants.has('*:*') ||
-    grants.has(`*:${subject}`) ||
-    grants.has(`${action}:*`)
-  );
+  return grants.has(MANAGE_ALL) || grants.has(exact);
 };
 
-export function usePermissions(userId: string = 'me') {
+export function usePermissions(userId: string = CURRENT_USER_ID) {
   const { data: abilities, isLoading, error } = useGetUserAbilitiesQuery({
     userId,
     format: 'full',

@@ -1,32 +1,17 @@
 import { z } from 'zod';
 import { commonValidators } from './common.validators';
 
-// Base ability schema
-export const AbilitySchema = z.object({
-  action: commonValidators.action(),
-  subject: commonValidators.subject(),
-  conditions: commonValidators.conditions(),
-  fields: commonValidators.fields(),
-  inverted: commonValidators.inverted(),
-});
-
-// Base role fields
-const baseRoleFields = {
-  name: commonValidators.roleName(),
+// Role schemas
+export const CreateRoleSchema = z.object({
   displayName: commonValidators.displayName(),
   description: commonValidators.optionalString(),
-  abilities: commonValidators.optionalArray(AbilitySchema),
-  isSystem: z.boolean().optional(),
-};
-
-// Role schemas
-export const CreateRoleSchema = z.object(baseRoleFields);
+  abilityIds: z.array(z.string().min(1)).optional(),
+});
 
 export const UpdateRoleSchema = z.object({
-  name: commonValidators.roleName().optional(),
   displayName: commonValidators.displayName().optional(),
   description: commonValidators.optionalString(),
-  abilities: commonValidators.optionalArray(AbilitySchema),
+  abilityIds: z.array(z.string().min(1)).optional(),
   isSystem: z.boolean().optional(),
 });
 
@@ -38,20 +23,7 @@ export const AssignRoleSchema = z.object({
 
 export const GrantAbilitySchema = z.object({
   userId: commonValidators.userId(),
-  action: commonValidators.action(),
-  subject: commonValidators.subject(),
-  conditions: commonValidators.conditions(),
-  fields: commonValidators.fields(),
-  inverted: commonValidators.inverted(),
-});
-
-export const GrantRoleAbilitySchema = z.object({
-  roleId: commonValidators.roleId(),
-  action: commonValidators.action(),
-  subject: commonValidators.subject(),
-  conditions: commonValidators.conditions(),
-  fields: commonValidators.fields(),
-  inverted: commonValidators.inverted(),
+  abilityId: z.string().min(1),
 });
 
 // Permission check schemas
@@ -73,11 +45,19 @@ export const CheckPermissionsSchema = z.object({
 
 export const CheckMyPermissionSchema = z.object(basePermissionCheckFields);
 
+// Shared form inputs — the fields common to both create and update forms.
+// Explicitly defined (not derived from UpdateRoleSchema) to exclude admin-only
+// fields like isSystem that only the update schema carries.
+export type RoleFormInputs = {
+  displayName?: string;
+  description?: string;
+  abilityIds?: string[];
+};
+
 // Types inferred from schemas
 export type CreateRoleFormData = z.infer<typeof CreateRoleSchema>;
 export type UpdateRoleFormData = z.infer<typeof UpdateRoleSchema>;
 export type AssignRoleFormData = z.infer<typeof AssignRoleSchema>;
 export type GrantAbilityFormData = z.infer<typeof GrantAbilitySchema>;
-export type GrantRoleAbilityFormData = z.infer<typeof GrantRoleAbilitySchema>;
 export type CheckPermissionsFormData = z.infer<typeof CheckPermissionsSchema>;
 export type CheckMyPermissionFormData = z.infer<typeof CheckMyPermissionSchema>;

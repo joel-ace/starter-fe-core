@@ -3,7 +3,6 @@ import { useAppSelector } from '../hooks/store.hooks';
 import {
   selectAllRoles,
   selectRolesLoading,
-  selectSelectedRole,
   selectRoleById,
   selectSystemRoles,
   selectCustomRoles,
@@ -21,10 +20,13 @@ export const useRbcState = () => useAppSelector(selectRbc);
 // Roles
 export const useAllRoles = () => useAppSelector(selectAllRoles);
 export const useRolesLoading = () => useAppSelector(selectRolesLoading);
-export const useSelectedRole = () => useAppSelector(selectSelectedRole);
 export const useRoleById = (roleId: string) => {
   const selector = useMemo(() => selectRoleById(roleId), [roleId]);
   return useAppSelector(selector);
+};
+export const useRoleByName = (name: string) => {
+  const roles = useAppSelector(selectAllRoles);
+  return useMemo(() => roles.find((r) => r.name === name) ?? null, [roles, name]);
 };
 export const useSystemRoles = () => useAppSelector(selectSystemRoles);
 export const useCustomRoles = () => useAppSelector(selectCustomRoles);
