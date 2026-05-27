@@ -7,6 +7,7 @@ import {
 } from '@reduxjs/toolkit/query/react';
 import type { CookieHandler, ApiErrorData } from '../types/api.types';
 import { AppType, CredentialsType } from '../types/api.types';
+import { REFRESH_TOKEN_URL } from '../constants';
 import { sessionFlag } from '../store/sessionFlag';
 
 type BaseQueryResult = QueryReturnValue<unknown, FetchBaseQueryError, unknown>;
@@ -27,7 +28,7 @@ export function configureBaseQuery(
   credentials?: CredentialsType,
   appType?: AppType
 ): void {
-  configuredBaseUrl = baseUrl;
+  configuredBaseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
   if (credentials) {
     configuredCredentials = credentials;
   }
@@ -96,7 +97,7 @@ export const createDynamicBaseQuery = (): BaseQueryFn<string | FetchArgs, unknow
         if (!refreshPromise) {
           refreshPromise = Promise.resolve(
             baseQuery(
-              { url: '/auth/refresh-token', method: 'POST' },
+              { url: REFRESH_TOKEN_URL, method: 'POST' },
               api,
               extraOptions
             )

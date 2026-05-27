@@ -1,4 +1,5 @@
 import { api } from './apiInstance';
+import { REFRESH_TOKEN_URL } from '../constants';
 import type {
   LoginRequest,
   LoginResponse,
@@ -38,7 +39,7 @@ export const authApi = api.injectEndpoints({
       // Refresh token
       refreshToken: build.mutation<RefreshTokenResponse, void>({
         query: () => ({
-          url: '/auth/refresh-token',
+          url: REFRESH_TOKEN_URL,
           method: 'POST',
         }),
         transformResponse: unwrapApiResponse,

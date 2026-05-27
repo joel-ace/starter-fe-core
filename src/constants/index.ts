@@ -1,3 +1,6 @@
+// API endpoints
+export const REFRESH_TOKEN_URL = 'auth/refresh-token' as const;
+
 // RBC form field keys
 export const ABILITY_IDS_FIELD = 'abilityIds' as const;
 
