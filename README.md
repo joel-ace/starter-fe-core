@@ -1,57 +1,46 @@
 # @ikerile/fe-core
 
-Shared frontend core library for Ikerile web and mobile applications.
+Private npm package containing shared frontend code for Ikerile's web and mobile applications. Provides a complete state management solution with Redux Toolkit, RTK Query API clients, authentication flows, role-based access control (RBC), audit log access, form validation, and custom hooks.
 
-## Features
-
-- **Authentication & User Management** - Complete auth flow with cookie-based sessions
-- **Redux Store** - Pre-configured Redux Toolkit store with extension API
-- **RTK Query API Client** - Type-safe API calls with automatic caching and token refresh
-- **Form Validation** - Zod schemas with React Hook Form integration
-- **Custom Hooks** - Ready-to-use hooks for auth, users, RBC, and permissions
-- **Permissions** - Client-side and server-side permission checking helpers
-- **Platform Agnostic** - Works with both React web and React Native
+**Published to**: GitHub Package Registry (`npm.pkg.github.com`)  
+**Consumers**: `frontend` (web), future React Native mobile app
 
 ## Package Exports
 
 | Export | Contents |
 |---|---|
 | `@ikerile/fe-core` | `createAppStore`, store types |
-| `@ikerile/fe-core/api` | RTK Query endpoints and helpers |
+| `@ikerile/fe-core/api` | RTK Query endpoints and helpers (`authApi`, `usersApi`, `rbcApi`, `auditApi`) |
 | `@ikerile/fe-core/hooks` | All custom hooks |
 | `@ikerile/fe-core/state` | Redux slices and memoized selectors |
 | `@ikerile/fe-core/types` | TypeScript types |
 | `@ikerile/fe-core/schemas` | Zod validation schemas |
-| `@ikerile/fe-core/utils` | Utility functions (`parseCookies`, `areAbilitiesEqual`, `shallowEqual`, `useStableReference`, RBC helpers) |
+| `@ikerile/fe-core/utils` | `parseCookies`, `areAbilitiesEqual`, `shallowEqual`, `useStableReference`, RBC helpers |
 | `@ikerile/fe-core/permissions` | `useRolePermissions`, `useUserPermissions` |
-| `@ikerile/fe-core/constants` | `ABILITY_IDS_FIELD`, `MANAGE_ALL`, `CURRENT_USER_ID`, `CREATE_ROLE_TOAST_KEY` |
+| `@ikerile/fe-core/constants` | `ABILITY_IDS_FIELD`, `MANAGE_ALL`, `CURRENT_USER_ID`, `CREATE_ROLE_TOAST_KEY`, `REFRESH_TOKEN_URL` |
 
 ## Installation
 
-### Prerequisites
+### From GitHub Packages
 
-You need a GitHub Personal Access Token (PAT) with `read:packages` scope.
+Create a `.npmrc` file in your project root:
 
-1. Create a `.npmrc` file in your project root:
-
-```bash
+```
 @ikerile:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN
 ```
 
-2. Install the package:
+Requires a GitHub PAT with `read:packages` scope.
 
 ```bash
-# Using yarn
 yarn add @ikerile/fe-core
-
-# Using npm
+# or
 npm install @ikerile/fe-core
 ```
 
 ## Quick Start
 
-### Web App Setup
+### Web App
 
 ```typescript
 import { createAppStore, CredentialsType, AppType } from '@ikerile/fe-core';
@@ -65,19 +54,14 @@ const store = createAppStore({
 });
 
 function App() {
-  return (
-    <Provider store={store}>
-      {/* Your app */}
-    </Provider>
-  );
+  return <Provider store={store}>{/* ... */}</Provider>;
 }
 ```
 
-### React Native App Setup
+### React Native App
 
 ```typescript
 import { createAppStore, AppType } from '@ikerile/fe-core';
-import { Provider } from 'react-redux';
 import CookieManager from '@react-native-cookies/cookies';
 
 const store = createAppStore({
@@ -89,47 +73,35 @@ const store = createAppStore({
   },
   devTools: __DEV__,
 });
-
-function App() {
-  return (
-    <Provider store={store}>
-      {/* Your app */}
-    </Provider>
-  );
-}
 ```
 
-## Development
+## Development Commands
 
-This package is designed for local development using `yalc`.
+```bash
+yarn dev           # Watch mode — rebuilds on changes (no auto-push)
+yarn dev:push      # Watch mode + auto-push to linked apps on every rebuild
+yarn build         # Production build (auto-runs yalc push --private via postbuild)
+yarn type-check    # TypeScript type checking without emit
+yarn lint          # ESLint on src/
+yarn clean         # Remove dist/
+```
 
 ### Local Development Workflow
 
-**One-time setup** — install yalc globally and link fe-core into the consuming app:
 ```bash
+# One-time setup in consuming app:
 npm install -g yalc
-
-# In consuming app
 yalc add @ikerile/fe-core
 yarn install
-```
 
-**Daily development** — start both in separate terminals:
-```bash
-# Terminal 1: fe-core (rebuilds and pushes to consuming app on every change)
-yarn dev:push
+# Daily development (two terminals):
+# Terminal 1 — fe-core:
+yarn dev:push       # Rebuilds and pushes on every change
 
-# Terminal 2: consuming app (HMR picks up changes automatically)
-yarn dev
-```
+# Terminal 2 — consuming app:
+yarn dev            # HMR picks up changes automatically
 
-**One-off build** — builds and auto-pushes via the `postbuild` hook:
-```bash
-yarn build
-```
-
-**When done** — restore the published package in the consuming app:
-```bash
+# When done — restore published package:
 yalc remove @ikerile/fe-core
 yarn install
 ```
@@ -145,26 +117,29 @@ yarn install
 ### RBC (`rbcApi`) — 12 endpoints
 `createRole`, `getAllRoles`, `getRoleById`, `updateRole`, `deleteRole`, `getRbcMetadata`, `assignRole`, `removeRole`, `getUserRole`, `setDirectAbilities`, `getUserAbilities`, `checkPermissions`
 
+### Audit (`auditApi`) — 1 endpoint
+`getAuditLogs` — cursor-paginated, supports filtering by `actorId`, `action`, `subject`, `outcome`, date range, and `excludeActions`
+
 ## Hooks Reference
 
-### Store hooks (`store.hooks.ts`)
+### Store hooks
 - `useAppDispatch()` — typed Redux dispatch
 - `useAppSelector()` — typed Redux selector
 
-### Auth state (`authSlice`)
+### Auth state
 - `useIsAuthenticated()` → `boolean`
 - `useIsLoading()` → `boolean`
 - `useAuthState()` → full `AuthState`
 
-### User state (`userSlice`)
+### User state
 - `useCurrentUser()` → `User | null`
 - `useCurrentUserId()`, `useCurrentUserEmail()`, `useCurrentUserFullName()`
 - `useIsEmailVerified()` → `boolean`
 - `useUserState()` → full `UserState`
 
-### RBC state (`useRbc.ts`)
+### RBC (`useRbc.ts`)
 - `useRoles()` — all roles + loading flag
-- `useRole(roleId)` — single role by ID from store
+- `useRole(roleId)` — single role by ID from Redux store
 - `useSystemRoles()` — system roles only
 - `useCustomRoles()` — custom roles only
 - `useRoleByName(name)` — find role by name
@@ -173,35 +148,35 @@ yarn install
 - `useRbcMetadata()` — metadata + `actions` + `subjects` arrays
 - `useAbilitySelector(watch, setValue, roleAbilities?)` — ability toggle logic for role forms
 
-### User data hooks (`useUsers.ts`)
+### User data (`useUsers.ts`)
 - `useUsers(params?)` — paginated user list
 - `useUser(userId)` — single user by ID
 - `useAssignableRoles()` — roles the current user can assign (excludes SUPER_ADMIN unless current user is SUPER_ADMIN)
 
-### Permission hooks (`usePermissions.ts`)
-- `usePermissions(userId)` — client-side permission checks using cached abilities
+### Audit logs (`useAuditLogs.ts`)
+- `useRecentUserAuditLogs()` — fetches the current user's recent activity (actorId `'me'`, excludes token refresh events, limit 10); returns `{ logs, isLoading, error }`
+
+### Permissions
+- `usePermissions(userId)` — client-side checks; supports `'me'` as userId
   - `hasPermission(action, subject)` → `boolean`
   - `hasAnyPermission(permissions[])` → `boolean`
   - `hasAllPermissions(permissions[])` → `boolean`
-  - Skips conditional abilities; handles `manage:all` wildcard; supports `'me'` as userId
-- `useCheckPermission(action, subject)` — client-side single permission check using `selectMyAbilities`
+- `useCheckPermission(action, subject)` — synchronous single permission check from `selectMyAbilities`
+- `useLogout()` — calls logout mutation; returns `{ logout, isLoading }`
 
 ### Permission helpers (`@ikerile/fe-core/permissions`)
 - `useRolePermissions()` → `{ canCreateRole, canReadRole, canUpdateRole, canDeleteRole, canManageRole, isLoading }`
 - `useUserPermissions()` → `{ canCreateUser, canReadUser, canUpdateUser, canDeleteUser, canManageUser, isLoading }`
 
-### Utility hook
-- `useLogout()` — calls logout mutation, returns `{ logout, isLoading }`
-
 ## Form Hooks
 
-All form hooks use the `createFormHook` factory (`src/hooks/forms/createFormHook.ts`), which combines a Zod schema, RTK Query mutation, and default values into a `{ form, submit, isLoading }` tuple.
+All form hooks use the `createFormHook` factory — combines Zod schema, RTK Query mutation, and default values into a `{ form, submit, isLoading }` tuple.
 
 ### Auth forms (`useAuthForms.ts`)
 - `useLoginForm()`
 - `useChangePasswordForm()`
 - `useForgotPasswordForm()`
-- `useResetPasswordForm(token)` — factory-style, takes a token and returns hook result directly
+- `useResetPasswordForm(token)` — factory-style, takes token and returns result directly
 
 ### User forms (`useUserForms.ts`)
 - `useRegisterForm()`
@@ -214,25 +189,33 @@ All form hooks use the `createFormHook` factory (`src/hooks/forms/createFormHook
 - `useGrantAbilityForm()`
 - `useGrantRoleAbilityForm()`
 
-## Publishing
+## Redux Store
 
-This package is published to GitHub Packages.
+**Core reducers**: `authSlice`, `userSlice`, `rbcSlice`, `auditSlice`
 
-### Manual Publishing
+The `auditSlice` stores logs keyed by `actorId` — populated automatically when `getAuditLogs` queries resolve.
 
-```bash
-yarn build
-npm publish
+**Consumer apps can inject custom reducers and middleware** via `extensions`:
+```typescript
+createAppStore({
+  ...config,
+  extensions: {
+    reducers: { ui: uiReducer },
+    middleware: [customMiddleware],
+  },
+})
 ```
 
-### Version Management
+**Automatic token refresh**: The base query intercepts 401 "Missing access token" errors, calls `/auth/refresh-token`, and retries — with promise deduplication for concurrent requests.
+
+## Publishing
 
 ```bash
-npm version patch   # 0.1.0 -> 0.1.1
-npm version minor   # 0.1.1 -> 0.2.0
-npm version major   # 0.2.0 -> 1.0.0
+npm version patch   # 0.1.0 → 0.1.1
+yarn build          # Builds and auto-pushes to any linked yalc apps
+npm publish         # Publish to GitHub Packages
 ```
 
 ## License
 
-UNLICENSED - Private package for Ikerile organization only.
+UNLICENSED — Private package for Ikerile organization only.
