@@ -1,4 +1,3 @@
-// Pre-typed Redux hooks - will be implemented in Phase 3
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../store/store';
 

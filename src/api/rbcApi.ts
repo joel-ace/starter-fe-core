@@ -9,13 +9,10 @@ import type {
   GrantAbilityResponse,
   CheckPermissionsRequest,
   CheckPermissionsResponse,
-  CheckMyPermissionRequest,
-  CheckMyPermissionResponse,
   GetUserAbilitiesResponse,
   GetUserRoleResponse,
   RbcMessageResponse,
   RbcMetadata,
-  GetAbilitiesBySubjectResponse,
   RoleWithAbilities,
 } from '../types/rbc.types';
 import { unwrapApiResponse } from './apiHelpers';
@@ -32,21 +29,20 @@ export const rbcApi = api.injectEndpoints({
         body,
       }),
       transformResponse: unwrapApiResponse,
-      invalidatesTags: ['Role'],
+      invalidatesTags: [],
     }),
 
     // Get all roles
     getAllRoles: build.query<RoleWithAbilities[], void>({
       query: () => '/roles',
       transformResponse: unwrapApiResponse,
-      providesTags: ['Role'],
     }),
 
     // Get role by ID
     getRoleById: build.query<GetRoleResponse, string>({
       query: (id: string) => `/roles/${id}`,
       transformResponse: unwrapApiResponse,
-      providesTags: ['Role'],
+      providesTags: (_result, _error, id) => [{ type: 'Role' as const, id }],
     }),
 
     // Update role
@@ -57,7 +53,6 @@ export const rbcApi = api.injectEndpoints({
         body,
       }),
       transformResponse: unwrapApiResponse,
-      invalidatesTags: ['Role'],
     }),
 
     // Delete role
@@ -67,7 +62,6 @@ export const rbcApi = api.injectEndpoints({
         method: 'DELETE',
       }),
       transformResponse: unwrapApiResponse,
-      invalidatesTags: ['Role'],
     }),
 
     // ==================== Metadata ====================
@@ -76,14 +70,7 @@ export const rbcApi = api.injectEndpoints({
     getRbcMetadata: build.query<RbcMetadata, void>({
       query: () => '/roles/metadata',
       transformResponse: unwrapApiResponse,
-      providesTags: ['Role'],
-    }),
-
-    // Get abilities by subject
-    getAbilitiesBySubject: build.query<GetAbilitiesBySubjectResponse, string>({
-      query: (subject: string) => `/roles/subjects/${subject}`,
-      transformResponse: unwrapApiResponse,
-      providesTags: ['Role'],
+      providesTags: [{ type: 'Role' as const, id: 'METADATA' }],
     }),
 
     // ==================== User Role Assignment ====================
@@ -98,8 +85,6 @@ export const rbcApi = api.injectEndpoints({
       transformResponse: unwrapApiResponse,
       invalidatesTags: (_result, _error, { userId }) => [
         { type: 'User', id: userId },
-        { type: 'User', id: 'LIST' },
-        'Role',
       ],
     }),
 
@@ -112,8 +97,6 @@ export const rbcApi = api.injectEndpoints({
       transformResponse: unwrapApiResponse,
       invalidatesTags: (_result, _error, userId) => [
         { type: 'User', id: userId },
-        { type: 'User', id: 'LIST' },
-        'Role',
       ],
     }),
 
@@ -121,47 +104,29 @@ export const rbcApi = api.injectEndpoints({
     getUserRole: build.query<GetUserRoleResponse, string>({
       query: (userId: string) => `/roles/users/${userId}/role`,
       transformResponse: unwrapApiResponse,
-      providesTags: (_result, _error, userId) => [
-        { type: 'User', id: userId },
-        'Role',
-      ],
+      providesTags: (_result, _error, userId) => [{ type: 'User', id: userId }],
     }),
 
     // ==================== User Abilities ====================
 
-    // Grant direct ability to user
-    grantDirectAbility: build.mutation<GrantAbilityResponse, GrantAbilityRequest>({
-      query: (body: GrantAbilityRequest) => ({
-        url: '/roles/users/grant-ability',
-        method: 'POST',
-        body,
+    // Replace the full set of direct abilities for a user (grants new, revokes removed)
+    setDirectAbilities: build.mutation<GrantAbilityResponse, GrantAbilityRequest>({
+      query: ({ userId, abilityIds }) => ({
+        url: `/roles/users/${userId}/abilities`,
+        method: 'PUT',
+        body: { abilityIds },
       }),
       transformResponse: unwrapApiResponse,
       invalidatesTags: (_result, _error, { userId }) => [
         { type: 'User', id: userId },
-        { type: 'User', id: 'LIST' },
       ],
     }),
 
-    // Revoke direct ability from user
-    revokeDirectAbility: build.mutation<RbcMessageResponse, { userId: string; abilityId: string }>({
-      query: ({ userId, abilityId }) => ({
-        url: `/roles/users/${userId}/abilities/${abilityId}`,
-        method: 'DELETE',
-      }),
-      transformResponse: unwrapApiResponse,
-      invalidatesTags: (_result, _error, { userId }) => [
-        { type: 'User', id: userId },
-        { type: 'User', id: 'LIST' },
-      ],
-    }),
-
-    // Get user abilities
+    // Get user abilities — userId can be a UUID or the literal 'me' (resolves to current user on the backend)
     getUserAbilities: build.query<GetUserAbilitiesResponse, { userId: string; format?: 'simple' | 'full' }>({
       query: ({ userId, format = 'full' }) => `/roles/users/${userId}/abilities?format=${format}`,
       transformResponse: unwrapApiResponse,
       providesTags: (_result, _error, { userId }) => [{ type: 'User', id: userId }],
-      keepUnusedDataFor: 0,
     }),
 
     // ==================== Permission Checks ====================
@@ -176,34 +141,6 @@ export const rbcApi = api.injectEndpoints({
       transformResponse: unwrapApiResponse,
     }),
 
-    // Check my permission (current user)
-    checkMyPermission: build.query<CheckMyPermissionResponse, CheckMyPermissionRequest>({
-      query: ({ action, subject }) => `/roles/me/permissions?action=${action}&subject=${subject}`,
-      transformResponse: unwrapApiResponse,
-    }),
-
-    // ==================== Role Abilities ====================
-
-    // Grant ability to role
-    grantRoleAbility: build.mutation<GrantAbilityResponse, Omit<GrantAbilityRequest, 'userId'> & { roleId: string }>({
-      query: ({ roleId, ...body }) => ({
-        url: `/roles/${roleId}/grant-ability`,
-        method: 'POST',
-        body,
-      }),
-      transformResponse: unwrapApiResponse,
-      invalidatesTags: ['Role'],
-    }),
-
-    // Revoke ability from role
-    revokeRoleAbility: build.mutation<RbcMessageResponse, { roleId: string; abilityId: string }>({
-      query: ({ roleId, abilityId }) => ({
-        url: `/roles/${roleId}/abilities/${abilityId}`,
-        method: 'DELETE',
-      }),
-      transformResponse: unwrapApiResponse,
-      invalidatesTags: ['Role'],
-    }),
   }),
 });
 
@@ -224,7 +161,6 @@ export const {
 
   // Metadata
   useGetRbcMetadataQuery,
-  useGetAbilitiesBySubjectQuery,
 
   // User role assignment
   useAssignRoleMutation,
@@ -232,15 +168,9 @@ export const {
   useGetUserRoleQuery,
 
   // User abilities
-  useGrantDirectAbilityMutation,
-  useRevokeDirectAbilityMutation,
+  useSetDirectAbilitiesMutation,
   useGetUserAbilitiesQuery,
 
   // Permission checks
   useCheckPermissionsMutation,
-  useCheckMyPermissionQuery,
-
-  // Role abilities
-  useGrantRoleAbilityMutation,
-  useRevokeRoleAbilityMutation,
 } = rbcApi;

@@ -23,6 +23,7 @@ export interface RoleWithAbilities {
   abilities: Ability[];
   isSystem: boolean;
   isActive: boolean;
+  userCount?: number;
 }
 
 export interface AbilityContext {
@@ -42,9 +43,11 @@ export interface PermissionCheckResult {
 }
 
 export interface AbilityDefinition {
+  id?: string;
   action: string;
   subject: string;
-  description: string;
+  description?: string;
+  displayName?: string;
 }
 
 export interface RbcMetadata {
@@ -60,12 +63,15 @@ export enum Action {
   UPDATE = 'update',
   DELETE = 'delete',
   MANAGE = 'manage',
+  ACCESS = 'access',
 }
 
 export enum Subject {
   USER = 'User',
   ROLE = 'Role',
+  AUDIT_LOG = 'AuditLog',
   ALL = 'all',
+  ADMIN = 'Admin',
 }
 
 export enum SystemRole {
@@ -76,18 +82,16 @@ export enum SystemRole {
 
 // Request DTOs
 export interface CreateRoleRequest {
-  name: string;
   displayName: string;
   description?: string;
-  abilities?: Ability[];
-  isSystem?: boolean;
+  abilityIds?: string[];
 }
 
 export interface UpdateRoleRequest {
   name?: string;
   displayName?: string;
   description?: string;
-  abilities?: Ability[];
+  abilityIds?: string[];
   isSystem?: boolean;
 }
 
@@ -98,11 +102,7 @@ export interface AssignRoleRequest {
 
 export interface GrantAbilityRequest {
   userId: string;
-  action: string;
-  subject: string;
-  conditions?: Record<string, any>;
-  fields?: string[];
-  inverted?: boolean;
+  abilityIds: string[];
 }
 
 export interface PermissionCheck {
@@ -113,11 +113,6 @@ export interface PermissionCheck {
 export interface CheckPermissionsRequest {
   userId: string;
   checks: PermissionCheck[];
-}
-
-export interface CheckMyPermissionRequest {
-  action: string;
-  subject: string;
 }
 
 // Response types
@@ -135,22 +130,24 @@ export interface GetUserRoleResponse extends RoleWithAbilities {}
 
 export interface GrantAbilityResponse {
   message: string;
-  abilityId: string;
+  abilityIds: string[];
 }
 
 export interface CheckPermissionsResponse {
   results: PermissionCheckResult[];
 }
 
-export interface CheckMyPermissionResponse {
-  hasPermission: boolean;
-}
 
 export interface RbcMessageResponse {
   message: string;
 }
 
 export interface GetAbilitiesBySubjectResponse {
+  subject: string;
+  abilities: AbilityDefinition[];
+}
+
+export interface AbilityGroup {
   subject: string;
   abilities: AbilityDefinition[];
 }

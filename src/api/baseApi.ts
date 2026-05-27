@@ -7,6 +7,8 @@ import {
 } from '@reduxjs/toolkit/query/react';
 import type { CookieHandler, ApiErrorData } from '../types/api.types';
 import { AppType, CredentialsType } from '../types/api.types';
+import { REFRESH_TOKEN_URL } from '../constants';
+import { sessionFlag } from '../store/sessionFlag';
 
 type BaseQueryResult = QueryReturnValue<unknown, FetchBaseQueryError, unknown>;
 
@@ -15,7 +17,6 @@ let configuredBaseUrl = '/';
 let configuredCredentials: CredentialsType = CredentialsType.Include;
 let configuredAppType: AppType = AppType.Web;
 
-let isRefreshing = false;
 let refreshPromise: Promise<BaseQueryResult> | null = null;
 
 export function setCookieHandler(handler: CookieHandler | undefined) {
@@ -27,7 +28,7 @@ export function configureBaseQuery(
   credentials?: CredentialsType,
   appType?: AppType
 ): void {
-  configuredBaseUrl = baseUrl;
+  configuredBaseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
   if (credentials) {
     configuredCredentials = credentials;
   }
@@ -89,47 +90,31 @@ export const createDynamicBaseQuery = (): BaseQueryFn<string | FetchArgs, unknow
         errorData?.statusCode === 401;
 
       if (is401MissingToken) {
-        if (!isRefreshing) {
-          isRefreshing = true;
+        if (!sessionFlag.get()) {
+          return result;
+        }
+
+        if (!refreshPromise) {
           refreshPromise = Promise.resolve(
             baseQuery(
-              {
-                url: '/auth/refresh-token',
-                method: 'POST',
-              },
+              { url: REFRESH_TOKEN_URL, method: 'POST' },
               api,
               extraOptions
             )
-          );
-
-          try {
-            const refreshResult = await refreshPromise;
-
-            if (refreshResult.error) {
-              api.dispatch({ type: 'auth/logout' });
-              return result;
-            }
-
-            result = await baseQuery(args, api, extraOptions);
-          } finally {
-            isRefreshing = false;
+          ).finally(() => {
             refreshPromise = null;
-          }
-        } else {
-          try {
-            const refreshResult = await refreshPromise;
-
-            if (refreshResult?.error) {
-              // Refresh failed, return the original error
-              return result;
-            }
-
-            // Retry the original request after refresh completes
-            result = await baseQuery(args, api, extraOptions);
-          } catch (error) {
-            return result;
-          }
+          });
         }
+
+        const refreshResult = await refreshPromise;
+
+        if (!refreshResult || refreshResult.error) {
+          sessionFlag.clear();
+          api.dispatch({ type: 'auth/logout' });
+          return result;
+        }
+
+        result = await baseQuery(args, api, extraOptions);
       }
     }
 

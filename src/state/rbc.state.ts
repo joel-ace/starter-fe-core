@@ -1,8 +1,8 @@
+import { useMemo } from 'react';
 import { useAppSelector } from '../hooks/store.hooks';
 import {
   selectAllRoles,
   selectRolesLoading,
-  selectSelectedRole,
   selectRoleById,
   selectSystemRoles,
   selectCustomRoles,
@@ -11,26 +11,41 @@ import {
   selectRbcMetadata,
   selectAvailableActions,
   selectAvailableSubjects,
+  selectRbc,
+  selectUserRole,
 } from './selectors/rbc.selectors';
 
-export const rbcState = {
-  // Complete RBC state
-  useRbcState: () => useAppSelector((state) => state.rbc),
+// Complete RBC state
+export const useRbcState = () => useAppSelector(selectRbc);
 
-  // Roles
-  useAllRoles: () => useAppSelector(selectAllRoles),
-  useRolesLoading: () => useAppSelector(selectRolesLoading),
-  useSelectedRole: () => useAppSelector(selectSelectedRole),
-  useRoleById: (roleId: string) => useAppSelector((state) => selectRoleById(roleId)(state)),
-  useSystemRoles: () => useAppSelector(selectSystemRoles),
-  useCustomRoles: () => useAppSelector(selectCustomRoles),
-
-  // User abilities
-  useUserAbilities: (userId: string) => useAppSelector((state) => selectUserAbilities(userId)(state)),
-  useAllUserAbilities: () => useAppSelector(selectAllUserAbilities),
-
-  // Metadata
-  useRbcMetadata: () => useAppSelector(selectRbcMetadata),
-  useAvailableActions: () => useAppSelector(selectAvailableActions),
-  useAvailableSubjects: () => useAppSelector(selectAvailableSubjects),
+// Roles
+export const useAllRoles = () => useAppSelector(selectAllRoles);
+export const useRolesLoading = () => useAppSelector(selectRolesLoading);
+export const useRoleById = (roleId: string) => {
+  const selector = useMemo(() => selectRoleById(roleId), [roleId]);
+  return useAppSelector(selector);
 };
+export const useRoleByName = (name: string) => {
+  const roles = useAppSelector(selectAllRoles);
+  return useMemo(() => roles.find((r) => r.name === name) ?? null, [roles, name]);
+};
+export const useSystemRoles = () => useAppSelector(selectSystemRoles);
+export const useCustomRoles = () => useAppSelector(selectCustomRoles);
+
+// User abilities
+export const useUserAbilities = (userId: string) => {
+  const selector = useMemo(() => selectUserAbilities(userId), [userId]);
+  return useAppSelector(selector);
+};
+
+// User role (from userRoles map in slice)
+export const useUserRole = (userId: string) => {
+  const selector = useMemo(() => selectUserRole(userId), [userId]);
+  return useAppSelector(selector);
+};
+export const useAllUserAbilities = () => useAppSelector(selectAllUserAbilities);
+
+// Metadata
+export const useRbcMetadata = () => useAppSelector(selectRbcMetadata);
+export const useAvailableActions = () => useAppSelector(selectAvailableActions);
+export const useAvailableSubjects = () => useAppSelector(selectAvailableSubjects);

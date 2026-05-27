@@ -15,25 +15,8 @@ export const selectRolesLoading = createSelector(
   (rbc) => rbc.rolesLoading
 );
 
-export const selectSelectedRole = createSelector(
-  selectRbc,
-  (rbc) => rbc.selectedRole
-);
-
-// Memoized factory for selectRoleById to prevent recreation
-const roleByIdCache = new Map();
-export const selectRoleById = (roleId: string) => {
-  if (!roleByIdCache.has(roleId)) {
-    roleByIdCache.set(
-      roleId,
-      createSelector(
-        selectAllRoles,
-        (roles) => roles.find((role) => role.id === roleId)
-      )
-    );
-  }
-  return roleByIdCache.get(roleId)!;
-};
+export const selectRoleById = (roleId: string) =>
+  createSelector(selectAllRoles, (roles) => roles.find((role) => role.id === roleId));
 
 export const selectSystemRoles = createSelector(
   selectAllRoles,
@@ -45,20 +28,8 @@ export const selectCustomRoles = createSelector(
   (roles) => roles.filter((role) => !role.isSystem)
 );
 
-// User abilities selectors with memoization
-const userAbilitiesCache = new Map();
-export const selectUserAbilities = (userId: string) => {
-  if (!userAbilitiesCache.has(userId)) {
-    userAbilitiesCache.set(
-      userId,
-      createSelector(
-        selectRbc,
-        (rbc) => rbc.userAbilities[userId]
-      )
-    );
-  }
-  return userAbilitiesCache.get(userId)!;
-};
+export const selectUserAbilities = (userId: string) =>
+  createSelector(selectRbc, (rbc) => rbc.userAbilities[userId]);
 
 export const selectAllUserAbilities = createSelector(
   selectRbc,
@@ -80,3 +51,19 @@ export const selectAvailableSubjects = createSelector(
   selectRbcMetadata,
   (metadata) => metadata?.subjects ?? []
 );
+
+// Current user's own abilities (fetched via userId 'me')
+export const selectMyAbilities = createSelector(
+  selectRbc,
+  (rbc) => rbc.userAbilities['me'] ?? null
+);
+
+// User role selectors
+export const selectUserRoleId = (userId: string) =>
+  createSelector(selectRbc, (rbc) => rbc.userRoles[userId] ?? null);
+
+export const selectUserRole = (userId: string) =>
+  createSelector(selectRbc, (rbc) => {
+    const roleId = rbc.userRoles[userId];
+    return roleId ? (rbc.roles.find(r => r.id === roleId) ?? null) : null;
+  });

@@ -6,6 +6,10 @@ export const LoginSchema = z.object({
   password: commonValidators.requiredString('Password'),
 });
 
+export const ResendVerificationEmailSchema = z.object({
+  email: commonValidators.requiredEmail(),
+});
+
 export const ChangePasswordSchema = passwordMatchRefinement(
   z.object({
     currentPassword: commonValidators.currentPassword(),
@@ -24,3 +28,8 @@ export const ResetPasswordSchema = passwordMatchRefinement(
     confirmPassword: commonValidators.confirmPassword(),
   })
 );
+
+export const ChangeEmailSchema = z.object({
+  newEmail: commonValidators.requiredEmail(),
+  currentPassword: commonValidators.currentPassword(),
+});

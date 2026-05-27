@@ -1,19 +1,36 @@
 import { z } from 'zod';
+import { commonValidators } from './common.validators';
+
+const nameField = (label: string) =>
+  z.string().min(1, `${label} is required`).max(50, `${label} must be less than 50 characters`);
 
 export const RegisterSchema = z.object({
-  firstName: z.string().min(1, 'First name is required').max(50, 'First name must be less than 50 characters'),
-  lastName: z.string().min(1, 'Last name is required').max(50, 'Last name must be less than 50 characters'),
-  email: z.string().min(1, 'Email is required').email('Invalid email address'),
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters')
-    .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-    .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
-    .regex(/[0-9]/, 'Password must contain at least one number'),
+  firstName: nameField('First name'),
+  lastName: nameField('Last name'),
+  email: commonValidators.requiredEmail(),
+  password: commonValidators.password(),
+});
+
+// Used by admin "Add User" form — same shape as register but kept separate
+// so it can evolve independently (e.g. adding roleId when backend supports it).
+export const AddUserSchema = z.object({
+  firstName: nameField('First name'),
+  lastName: nameField('Last name'),
+  email: commonValidators.requiredEmail(),
+  password: commonValidators.password(),
+  abilityIds: z.array(z.string().min(1)).optional(),
+});
+
+export const UpdateUserInfoSchema = z.object({
+  firstName: nameField('First name'),
+  lastName: nameField('Last name'),
 });
 
 export const UpdateProfileSchema = z.object({
-  firstName: z.string().min(1, 'First name is required').max(50, 'First name must be less than 50 characters'),
-  lastName: z.string().min(1, 'Last name is required').max(50, 'Last name must be less than 50 characters'),
-  email: z.string().min(1, 'Email is required').email('Invalid email address'),
+  firstName: nameField('First name'),
+  lastName: nameField('Last name'),
+  email: commonValidators.requiredEmail(),
 });
+
+export type AddUserFormData = z.infer<typeof AddUserSchema>;
+export type UpdateUserInfoFormData = z.infer<typeof UpdateUserInfoSchema>;

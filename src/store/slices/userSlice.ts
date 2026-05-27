@@ -26,19 +26,13 @@ export const userSlice = createSlice({
         state.currentUser = { ...state.currentUser, ...action.payload };
       }
     },
+    reset: () => initialState,
   },
   extraReducers: (builder) => {
     builder.addMatcher(
       authApi.endpoints.login.matchFulfilled,
       (state, action) => {
         state.currentUser = action.payload.user;
-      }
-    );
-
-    builder.addMatcher(
-      authApi.endpoints.logout.matchFulfilled,
-      (state) => {
-        state.currentUser = null;
       }
     );
 
@@ -52,21 +46,13 @@ export const userSlice = createSlice({
     builder.addMatcher(
       usersApi.endpoints.updateUser.matchFulfilled,
       (state, action) => {
-        // Only update if updating the current user
         if (state.currentUser && state.currentUser.id === action.payload.id) {
           state.currentUser = action.payload;
         }
       }
     );
-
-    builder.addMatcher(
-      authApi.endpoints.verifyEmailChange.matchFulfilled,
-      (state, action) => {
-        state.currentUser = action.payload.user;
-      }
-    );
   },
 });
 
-export const { setCurrentUser, clearCurrentUser, updateCurrentUser } = userSlice.actions;
+export const { setCurrentUser, clearCurrentUser, updateCurrentUser, reset: resetUser } = userSlice.actions;
 export default userSlice.reducer;
