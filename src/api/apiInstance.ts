@@ -4,7 +4,7 @@ import { createDynamicBaseQuery } from './baseApi';
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: createDynamicBaseQuery(),
-  tagTypes: ['User', 'Auth', 'Role'],
+  tagTypes: ['User', 'Role'],
   endpoints: () => ({}),
 });
 

@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { authApi } from '../../api/authApi';
 import { usersApi } from '../../api/usersApi';
+import { sessionFlag } from '../sessionFlag';
 
 export interface AuthState {
   isAuthenticated: boolean;
@@ -11,6 +12,20 @@ const initialState: AuthState = {
   isAuthenticated: false,
   isLoading: false,
 };
+
+function deauthenticate(state: AuthState) {
+  state.isAuthenticated = false;
+  sessionFlag.clear();
+}
+
+function authenticate(state: AuthState) {
+  state.isAuthenticated = true;
+  sessionFlag.set();
+}
+
+function authenticateNoSession(state: AuthState) {
+  state.isAuthenticated = true;
+}
 
 export const authSlice = createSlice({
   name: 'auth',
@@ -23,38 +38,14 @@ export const authSlice = createSlice({
       state.isLoading = action.payload;
     },
     logout: (state) => {
-      state.isAuthenticated = false;
       state.isLoading = false;
+      deauthenticate(state);
     },
   },
   extraReducers: (builder) => {
-    builder.addMatcher(
-      authApi.endpoints.login.matchFulfilled,
-      (state) => {
-        state.isAuthenticated = true;
-      }
-    );
-
-    builder.addMatcher(
-      authApi.endpoints.logout.matchFulfilled,
-      (state) => {
-        state.isAuthenticated = false;
-      }
-    );
-
-    builder.addMatcher(
-      authApi.endpoints.refreshToken.matchFulfilled,
-      (state) => {
-        state.isAuthenticated = true;
-      }
-    );
-
-    builder.addMatcher(
-      usersApi.endpoints.getCurrentUser.matchFulfilled,
-      (state) => {
-        state.isAuthenticated = true;
-      }
-    );
+    builder.addMatcher(authApi.endpoints.login.matchFulfilled, authenticate);
+    builder.addMatcher(authApi.endpoints.refreshToken.matchFulfilled, authenticate);
+    builder.addMatcher(usersApi.endpoints.getCurrentUser.matchFulfilled, authenticateNoSession);
   },
 });
 

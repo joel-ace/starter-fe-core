@@ -12,6 +12,7 @@ import {
   selectAvailableActions,
   selectAvailableSubjects,
   selectRbc,
+  selectUserRole,
 } from './selectors/rbc.selectors';
 
 // Complete RBC state
@@ -34,6 +35,12 @@ export const useCustomRoles = () => useAppSelector(selectCustomRoles);
 // User abilities
 export const useUserAbilities = (userId: string) => {
   const selector = useMemo(() => selectUserAbilities(userId), [userId]);
+  return useAppSelector(selector);
+};
+
+// User role (from userRoles map in slice)
+export const useUserRole = (userId: string) => {
+  const selector = useMemo(() => selectUserRole(userId), [userId]);
   return useAppSelector(selector);
 };
 export const useAllUserAbilities = () => useAppSelector(selectAllUserAbilities);

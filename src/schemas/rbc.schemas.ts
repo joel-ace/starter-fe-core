@@ -23,7 +23,7 @@ export const AssignRoleSchema = z.object({
 
 export const GrantAbilitySchema = z.object({
   userId: commonValidators.userId(),
-  abilityId: z.string().min(1),
+  abilityIds: z.array(z.string().min(1)),
 });
 
 // Permission check schemas
@@ -59,5 +59,6 @@ export type CreateRoleFormData = z.infer<typeof CreateRoleSchema>;
 export type UpdateRoleFormData = z.infer<typeof UpdateRoleSchema>;
 export type AssignRoleFormData = z.infer<typeof AssignRoleSchema>;
 export type GrantAbilityFormData = z.infer<typeof GrantAbilitySchema>;
+// abilityIds is intentionally an empty array as a valid default (no required minimum)
 export type CheckPermissionsFormData = z.infer<typeof CheckPermissionsSchema>;
 export type CheckMyPermissionFormData = z.infer<typeof CheckMyPermissionSchema>;

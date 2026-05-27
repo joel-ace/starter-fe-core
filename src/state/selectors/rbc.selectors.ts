@@ -51,3 +51,19 @@ export const selectAvailableSubjects = createSelector(
   selectRbcMetadata,
   (metadata) => metadata?.subjects ?? []
 );
+
+// Current user's own abilities (fetched via userId 'me')
+export const selectMyAbilities = createSelector(
+  selectRbc,
+  (rbc) => rbc.userAbilities['me'] ?? null
+);
+
+// User role selectors
+export const selectUserRoleId = (userId: string) =>
+  createSelector(selectRbc, (rbc) => rbc.userRoles[userId] ?? null);
+
+export const selectUserRole = (userId: string) =>
+  createSelector(selectRbc, (rbc) => {
+    const roleId = rbc.userRoles[userId];
+    return roleId ? (rbc.roles.find(r => r.id === roleId) ?? null) : null;
+  });

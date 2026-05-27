@@ -9,8 +9,6 @@ import type {
   GrantAbilityResponse,
   CheckPermissionsRequest,
   CheckPermissionsResponse,
-  CheckMyPermissionRequest,
-  CheckMyPermissionResponse,
   GetUserAbilitiesResponse,
   GetUserRoleResponse,
   RbcMessageResponse,
@@ -111,12 +109,12 @@ export const rbcApi = api.injectEndpoints({
 
     // ==================== User Abilities ====================
 
-    // Grant direct ability to user
-    grantDirectAbility: build.mutation<GrantAbilityResponse, GrantAbilityRequest>({
-      query: (body: GrantAbilityRequest) => ({
-        url: '/roles/users/grant-ability',
-        method: 'POST',
-        body,
+    // Replace the full set of direct abilities for a user (grants new, revokes removed)
+    setDirectAbilities: build.mutation<GrantAbilityResponse, GrantAbilityRequest>({
+      query: ({ userId, abilityIds }) => ({
+        url: `/roles/users/${userId}/abilities`,
+        method: 'PUT',
+        body: { abilityIds },
       }),
       transformResponse: unwrapApiResponse,
       invalidatesTags: (_result, _error, { userId }) => [
@@ -124,24 +122,11 @@ export const rbcApi = api.injectEndpoints({
       ],
     }),
 
-    // Revoke direct ability from user
-    revokeDirectAbility: build.mutation<RbcMessageResponse, { userId: string; abilityId: string }>({
-      query: ({ userId, abilityId }) => ({
-        url: `/roles/users/${userId}/abilities/${abilityId}`,
-        method: 'DELETE',
-      }),
-      transformResponse: unwrapApiResponse,
-      invalidatesTags: (_result, _error, { userId }) => [
-        { type: 'User', id: userId },
-      ],
-    }),
-
-    // Get user abilities
+    // Get user abilities — userId can be a UUID or the literal 'me' (resolves to current user on the backend)
     getUserAbilities: build.query<GetUserAbilitiesResponse, { userId: string; format?: 'simple' | 'full' }>({
       query: ({ userId, format = 'full' }) => `/roles/users/${userId}/abilities?format=${format}`,
       transformResponse: unwrapApiResponse,
       providesTags: (_result, _error, { userId }) => [{ type: 'User', id: userId }],
-      keepUnusedDataFor: 0,
     }),
 
     // ==================== Permission Checks ====================
@@ -156,34 +141,6 @@ export const rbcApi = api.injectEndpoints({
       transformResponse: unwrapApiResponse,
     }),
 
-    // Check my permission (current user)
-    checkMyPermission: build.query<CheckMyPermissionResponse, CheckMyPermissionRequest>({
-      query: ({ action, subject }) => `/roles/me/permissions?action=${action}&subject=${subject}`,
-      transformResponse: unwrapApiResponse,
-    }),
-
-    // ==================== Role Abilities ====================
-
-    // Grant ability to role
-    grantRoleAbility: build.mutation<GrantAbilityResponse, Omit<GrantAbilityRequest, 'userId'> & { roleId: string }>({
-      query: ({ roleId, ...body }) => ({
-        url: `/roles/${roleId}/grant-ability`,
-        method: 'POST',
-        body,
-      }),
-      transformResponse: unwrapApiResponse,
-      invalidatesTags: (_result, _error, { roleId }) => [{ type: 'Role' as const, id: roleId }],
-    }),
-
-    // Revoke ability from role
-    revokeRoleAbility: build.mutation<RbcMessageResponse, { roleId: string; abilityId: string }>({
-      query: ({ roleId, abilityId }) => ({
-        url: `/roles/${roleId}/abilities/${abilityId}`,
-        method: 'DELETE',
-      }),
-      transformResponse: unwrapApiResponse,
-      invalidatesTags: (_result, _error, { roleId }) => [{ type: 'Role' as const, id: roleId }],
-    }),
   }),
 });
 
@@ -211,15 +168,9 @@ export const {
   useGetUserRoleQuery,
 
   // User abilities
-  useGrantDirectAbilityMutation,
-  useRevokeDirectAbilityMutation,
+  useSetDirectAbilitiesMutation,
   useGetUserAbilitiesQuery,
 
   // Permission checks
   useCheckPermissionsMutation,
-  useCheckMyPermissionQuery,
-
-  // Role abilities
-  useGrantRoleAbilityMutation,
-  useRevokeRoleAbilityMutation,
 } = rbcApi;

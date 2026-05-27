@@ -6,6 +6,7 @@ import type {
   ResetPasswordRequest,
   ChangePasswordRequest,
   ChangeEmailRequest,
+  ChangeEmailResponse,
   VerifyEmailChangeRequest,
   CancelEmailChangeRequest,
   ResendVerificationEmailRequest,
@@ -23,11 +24,6 @@ export const authApi = api.injectEndpoints({
           body: credentials,
         }),
         transformResponse: unwrapApiResponse,
-        invalidatesTags: (_result, _error, _credentials) => [
-          'Auth',
-          { type: 'User', id: 'me' },
-          { type: 'User', id: 'LIST' },
-        ],
       }),
 
       // Logout
@@ -37,11 +33,6 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
         }),
         transformResponse: unwrapApiResponse,
-        invalidatesTags: () => [
-          'Auth',
-          { type: 'User', id: 'me' },
-          { type: 'User', id: 'LIST' },
-        ],
       }),
 
       // Refresh token
@@ -59,7 +50,7 @@ export const authApi = api.injectEndpoints({
           url: `/auth/verify-email?token=${encodeURIComponent(token)}`,
           method: 'POST',
         }),
-        transformResponse: unwrapApiResponse,
+        transformResponse: (response: { message: string }) => ({ message: response.message }),
       }),
 
       // Resend verification email
@@ -69,7 +60,7 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
           body,
         }),
-        transformResponse: unwrapApiResponse,
+        transformResponse: (response: { message: string }) => ({ message: response.message }),
       }),
 
       // Forgot password
@@ -79,7 +70,16 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
           body,
         }),
-        transformResponse: unwrapApiResponse,
+        transformResponse: (response: { message: string }) => ({ message: response.message }),
+      }),
+
+      // Validate reset password token (does not consume the token)
+      validateResetToken: build.query<MessageResponse, string>({
+        query: (token) => ({
+          url: `/auth/reset-password?token=${encodeURIComponent(token)}`,
+          method: 'GET',
+        }),
+        transformResponse: (response: { message: string }) => ({ message: response.message }),
       }),
 
       // Reset password
@@ -89,7 +89,7 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
           body,
         }),
-        transformResponse: unwrapApiResponse,
+        transformResponse: (response: { message: string }) => ({ message: response.message }),
       }),
 
       // Change password
@@ -99,18 +99,20 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
           body,
         }),
-        transformResponse: unwrapApiResponse,
-        invalidatesTags: ['Auth'],
+        transformResponse: (response: { message: string }) => ({ message: response.message }),
       }),
 
       // Change email
-      changeEmail: build.mutation<MessageResponse, ChangeEmailRequest>({
+      changeEmail: build.mutation<ChangeEmailResponse, ChangeEmailRequest>({
         query: (body: ChangeEmailRequest) => ({
           url: '/auth/change-email',
           method: 'POST',
           body,
         }),
-        transformResponse: unwrapApiResponse,
+        transformResponse: (response: { message: string; data: { expiresAt: string } }) => ({
+          message: response.message,
+          expiresAt: response.data.expiresAt,
+        }),
       }),
 
       // Verify email change
@@ -131,7 +133,7 @@ export const authApi = api.injectEndpoints({
           method: 'POST',
           body,
         }),
-        transformResponse: unwrapApiResponse,
+        transformResponse: (response: { message: string }) => ({ message: response.message }),
       }),
   }),
 });
@@ -143,6 +145,7 @@ export const {
   useVerifyEmailMutation,
   useResendVerificationEmailMutation,
   useForgotPasswordMutation,
+  useValidateResetTokenQuery,
   useResetPasswordMutation,
   useChangePasswordMutation,
   useChangeEmailMutation,

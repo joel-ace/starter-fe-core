@@ -18,6 +18,11 @@ export interface MessageResponse {
   message: string;
 }
 
+export interface ChangeEmailResponse {
+  message: string;
+  expiresAt: string;
+}
+
 // Request types
 export interface LoginRequest {
   email: string;

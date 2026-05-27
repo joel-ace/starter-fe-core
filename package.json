@@ -107,5 +107,7 @@
     "typescript": "^5.7.3",
     "zod": "^3.24.1"
   },
-  "dependencies": {}
+  "dependencies": {
+    "@casl/ability": "^6.7.3"
+  }
 }

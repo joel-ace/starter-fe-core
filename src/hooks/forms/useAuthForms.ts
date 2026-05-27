@@ -1,14 +1,18 @@
 import {
   useLoginMutation,
   useChangePasswordMutation,
+  useChangeEmailMutation,
   useForgotPasswordMutation,
   useResetPasswordMutation,
+  useResendVerificationEmailMutation,
 } from '../../api/authApi';
 import {
   LoginSchema,
   ChangePasswordSchema,
+  ChangeEmailSchema,
   ForgotPasswordSchema,
   ResetPasswordSchema,
+  ResendVerificationEmailSchema,
 } from '../../schemas/auth.schemas';
 import { createFormHook } from './createFormHook';
 import type { ChangePasswordRequest } from '../../types/auth.types';
@@ -29,6 +33,7 @@ export const useChangePasswordForm = createFormHook(
       newPassword: data.password,
       confirmPassword: data.confirmPassword,
     }),
+    mode: 'onTouched',
   }
 );
 
@@ -42,7 +47,7 @@ export const useResetPasswordForm = (token: string) => createFormHook(
   ResetPasswordSchema,
   useResetPasswordMutation,
   { password: '', confirmPassword: '' },
-  { 
+  {
     transform: (data) => ({
       token,
       body: {
@@ -52,3 +57,16 @@ export const useResetPasswordForm = (token: string) => createFormHook(
     }),
   }
 )();
+
+export const useResendVerificationEmailForm = createFormHook(
+  ResendVerificationEmailSchema,
+  useResendVerificationEmailMutation,
+  { email: '' },
+);
+
+export const useChangeEmailForm = createFormHook(
+  ChangeEmailSchema,
+  useChangeEmailMutation,
+  { newEmail: '', currentPassword: '' },
+  { mode: 'onTouched' },
+);

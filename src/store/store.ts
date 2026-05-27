@@ -3,9 +3,11 @@ import { baseApi } from '../api/apiInstance';
 import authReducer from './slices/authSlice';
 import userReducer from './slices/userSlice';
 import rbcReducer from './slices/rbcSlice';
+import auditReducer from './slices/auditSlice';
 import type { CookieHandler } from '../types/api.types';
 import { AppType, CredentialsType } from '../types/api.types';
 import { setCookieHandler, configureBaseQuery } from '../api/baseApi';
+import { sessionResetMiddleware } from './middleware/sessionReset.middleware';
 
 export interface StoreConfig {
   baseUrl: string;
@@ -30,6 +32,7 @@ export function createAppStore(config: StoreConfig) {
       auth: authReducer,
       user: userReducer,
       rbc: rbcReducer,
+      audit: auditReducer,
       [baseApi.reducerPath]: baseApi.reducer,
       ...extensions?.reducers,
     },
@@ -38,7 +41,7 @@ export function createAppStore(config: StoreConfig) {
       const apiMiddleware = baseApi.middleware;
       const extensionMiddleware = extensions?.middleware || [];
 
-      return defaultMiddleware.concat(apiMiddleware, ...extensionMiddleware);
+      return defaultMiddleware.concat(apiMiddleware, sessionResetMiddleware, ...extensionMiddleware);
     },
     devTools,
   });

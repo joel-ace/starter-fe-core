@@ -5,7 +5,7 @@ import {
   useCreateRoleMutation,
   useUpdateRoleMutation,
   useAssignRoleMutation,
-  useGrantDirectAbilityMutation,
+  useSetDirectAbilitiesMutation,
 } from '../../api/rbcApi';
 import {
   CreateRoleSchema,
@@ -80,8 +80,8 @@ export const useAssignRoleForm = createFormHook(AssignRoleSchema, useAssignRoleM
   roleId: '',
 });
 
-// Form hook for granting direct abilities to users
-export const useGrantAbilityForm = createFormHook(GrantAbilitySchema, useGrantDirectAbilityMutation, {
+// Form hook for setting direct abilities for a user (full replacement)
+export const useSetDirectAbilitiesForm = createFormHook(GrantAbilitySchema, useSetDirectAbilitiesMutation, {
   userId: '',
-  abilityId: '',
+  abilityIds: [],
 });

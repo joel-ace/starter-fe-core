@@ -5,3 +5,6 @@ export * from './forms/useRbcForms';
 export * from './useLogout';
 export * from './usePermissions';
 export * from './useRbc';
+export * from './useUsers';
+export * from './useAuditLogs';
+export { useValidateResetTokenQuery } from '../api/authApi';

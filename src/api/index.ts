@@ -3,3 +3,4 @@ export * from './apiInstance';
 export * from './authApi';
 export * from './usersApi';
 export * from './rbcApi';
+export * from './auditApi';

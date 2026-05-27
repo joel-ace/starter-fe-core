@@ -63,12 +63,15 @@ export enum Action {
   UPDATE = 'update',
   DELETE = 'delete',
   MANAGE = 'manage',
+  ACCESS = 'access',
 }
 
 export enum Subject {
   USER = 'User',
   ROLE = 'Role',
+  AUDIT_LOG = 'AuditLog',
   ALL = 'all',
+  ADMIN = 'Admin',
 }
 
 export enum SystemRole {
@@ -99,7 +102,7 @@ export interface AssignRoleRequest {
 
 export interface GrantAbilityRequest {
   userId: string;
-  abilityId: string;
+  abilityIds: string[];
 }
 
 export interface PermissionCheck {
@@ -110,11 +113,6 @@ export interface PermissionCheck {
 export interface CheckPermissionsRequest {
   userId: string;
   checks: PermissionCheck[];
-}
-
-export interface CheckMyPermissionRequest {
-  action: string;
-  subject: string;
 }
 
 // Response types
@@ -132,16 +130,13 @@ export interface GetUserRoleResponse extends RoleWithAbilities {}
 
 export interface GrantAbilityResponse {
   message: string;
-  abilityId: string;
+  abilityIds: string[];
 }
 
 export interface CheckPermissionsResponse {
   results: PermissionCheckResult[];
 }
 
-export interface CheckMyPermissionResponse {
-  hasPermission: boolean;
-}
 
 export interface RbcMessageResponse {
   message: string;

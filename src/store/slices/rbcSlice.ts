@@ -1,15 +1,18 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { RoleWithAbilities, UserAbilities, RbcMetadata } from '../../types/rbc.types';
 import { rbcApi } from '../../api/rbcApi';
-import { authApi } from '../../api/authApi';
 
 export interface RbcState {
   // Roles
   roles: RoleWithAbilities[];
   rolesLoading: boolean;
 
+  // User role assignments: userId -> roleId
+  userRoles: Record<string, string>;
+
   // User abilities cache
   userAbilities: Record<string, UserAbilities>; // userId -> abilities
+
 
   // Metadata
   metadata: RbcMetadata | null;
@@ -18,6 +21,7 @@ export interface RbcState {
 const initialState: RbcState = {
   roles: [],
   rolesLoading: false,
+  userRoles: {},
   userAbilities: {},
   metadata: null,
 };
@@ -32,6 +36,7 @@ export const rbcSlice = createSlice({
     clearAllUserAbilities: (state) => {
       state.userAbilities = {};
     },
+    reset: () => initialState,
   },
   extraReducers: (builder) => {
     // Get all roles
@@ -63,7 +68,8 @@ export const rbcSlice = createSlice({
       (state, action) => {
         const index = state.roles.findIndex(r => r.id === action.payload.id);
         if (index !== -1) {
-          state.roles[index] = action.payload;
+          // Preserve fields the single-role endpoint doesn't return (e.g. userCount)
+          state.roles[index] = { ...state.roles[index], ...action.payload };
         } else {
           state.roles.push(action.payload);
         }
@@ -119,63 +125,55 @@ export const rbcSlice = createSlice({
     builder.addMatcher(
       rbcApi.endpoints.getUserRole.matchFulfilled,
       (state, action) => {
-        const roleId = action.payload.id;
-        const index = state.roles.findIndex(r => r.id === roleId);
+        const userId = action.meta.arg.originalArgs as string;
+        const role = action.payload;
+        state.userRoles[userId] = role.id;
+        const index = state.roles.findIndex(r => r.id === role.id);
         if (index !== -1) {
-          state.roles[index] = action.payload;
+          // Preserve fields the user-role endpoint doesn't return (e.g. userCount)
+          state.roles[index] = { ...state.roles[index], ...role };
         } else {
-          state.roles.push(action.payload);
+          state.roles.push(role);
         }
       }
     );
 
-    // Assign role - clear user abilities cache
+    // Assign role - update userRoles mapping and clear user abilities cache
     builder.addMatcher(
       rbcApi.endpoints.assignRole.matchFulfilled,
       (state, action) => {
-        const userId = action.meta.arg.originalArgs.userId;
+        const { userId, roleId } = action.meta.arg.originalArgs;
+        state.userRoles[userId] = roleId;
         delete state.userAbilities[userId];
       }
     );
 
-    // Remove role - clear user abilities cache
+    // Remove role - clear userRoles mapping and user abilities cache
     builder.addMatcher(
       rbcApi.endpoints.removeRole.matchFulfilled,
       (state, action) => {
-        const userId = action.meta.arg.originalArgs;
+        const userId = action.meta.arg.originalArgs as string;
+        delete state.userRoles[userId];
         delete state.userAbilities[userId];
       }
     );
 
-    // Grant direct ability - clear user abilities cache
+    // Set direct abilities - clear user abilities cache so next fetch reflects the new set
     builder.addMatcher(
-      rbcApi.endpoints.grantDirectAbility.matchFulfilled,
+      rbcApi.endpoints.setDirectAbilities.matchFulfilled,
       (state, action) => {
         const userId = action.meta.arg.originalArgs.userId;
         delete state.userAbilities[userId];
       }
     );
 
-    // Revoke direct ability - clear user abilities cache
-    builder.addMatcher(
-      rbcApi.endpoints.revokeDirectAbility.matchFulfilled,
-      (state, action) => {
-        const userId = action.meta.arg.originalArgs.userId;
-        delete state.userAbilities[userId];
-      }
-    );
-
-    // Logout - reset all RBC state
-    builder.addMatcher(
-      authApi.endpoints.logout.matchFulfilled,
-      () => initialState
-    );
   },
 });
 
 export const {
   clearUserAbilities,
   clearAllUserAbilities,
+  reset: resetRbc,
 } = rbcSlice.actions;
 
 export default rbcSlice.reducer;
